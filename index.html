@@ -1,0 +1,283 @@
+<!DOCTYPE html>
+<html lang="en" data-theme="light">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>FlowDiagram — Power DevBox · Interactive Power Automate Diagram Generator</title>
+  <link rel="icon" type="image/png" href="./demo/power-devbox.png" />
+  <link rel="preconnect" href="https://fonts.googleapis.com" />
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin />
+  <link href="https://fonts.googleapis.com/css2?family=Archivo:wght@400;500;700;900&family=DM+Mono:wght@400;500&display=swap" rel="stylesheet" />
+  <link rel="stylesheet" href="./src/flowDiagram.css" />
+  <link rel="stylesheet" href="./demo/styles.css" />
+</head>
+<body>
+  <header class="site-header">
+    <div class="header-inner">
+      <a href="#top" class="brand-lockup">
+        <img class="brand-logo" src="./demo/power-devbox.png" alt="Power DevBox" />
+        <span>FlowDiagram<span class="logo-accent">.</span></span>
+      </a>
+      <nav class="nav-links" aria-label="Primary navigation">
+        <a href="#demo" class="active">Workbench</a>
+        <a href="#features">Features</a>
+        <a href="#quickstart">Library API</a>
+      </nav>
+      <div class="header-controls">
+        <button type="button" class="btn btn-sm" id="btnToggleTheme" title="Toggle light/dark mode">
+          <span id="themeLabel">Dark Mode</span>
+        </button>
+      </div>
+    </div>
+  </header>
+
+  <main id="top">
+    <section class="hero">
+      <div class="hero-content">
+        <div>
+          <h1>Flow Diagrams<span>Power Automate</span></h1>
+          <p class="hero-lead">
+            A Mermaid-style diagram generator purpose-built for Power Automate. Load a <code>definition.json</code>,
+            drop in a Dataverse <code>solution.zip</code>, or round-trip with Mermaid — rendered in authentic
+            <strong>Power Automate v3 (left side panel)</strong> or <strong>Agent Builder (inline)</strong> UI.
+          </p>
+        </div>
+        <div class="hero-visual" aria-hidden="true">
+          <div class="grid-pattern">
+            <div class="grid-cell accent"></div>
+            <div class="grid-cell"></div>
+            <div class="grid-cell dark"></div>
+            <div class="grid-cell"></div>
+            <div class="grid-cell"></div>
+            <div class="grid-cell accent"></div>
+            <div class="grid-cell"></div>
+            <div class="grid-cell"></div>
+            <div class="grid-cell dark"></div>
+            <div class="grid-cell"></div>
+            <div class="grid-cell accent"></div>
+            <div class="grid-cell"></div>
+          </div>
+        </div>
+      </div>
+    </section>
+
+    <section class="section section-workbench" id="demo">
+      <div class="section-header">
+        <div>
+          <span class="section-label">01 / Live Demo</span>
+          <h2 class="section-title">Interactive FlowDiagram Workbench</h2>
+          <p class="section-subtitle">
+            Click any step: <strong>v3 mode</strong> opens the Power Automate read-only inspector on the left; <strong>Agent Builder mode</strong> expands parameters inline.
+          </p>
+        </div>
+        <div class="button-row">
+          <button type="button" class="btn btn-sm" id="btnLoadSampleApproval">Sample: Approval + Custom ERP</button>
+          <button type="button" class="btn btn-sm" id="btnLoadSampleAgent">Sample: Agent Switch</button>
+          <button type="button" class="btn btn-sm" id="btnLoadSamplePlainMermaid">Sample: Plain Mermaid</button>
+        </div>
+      </div>
+
+      <div class="status-toast" id="statusToast" role="status" aria-live="polite">
+        <span id="statusToastMessage"></span>
+        <button type="button" class="btn btn-sm" id="btnDismissToast">Dismiss</button>
+      </div>
+
+      <div class="workbench">
+        <div class="control-panel">
+          <div class="panel-tabs" role="tablist" aria-label="Workbench inputs">
+            <button type="button" class="panel-tab-btn" role="tab" aria-selected="true" data-tab="solution">Solution</button>
+            <button type="button" class="panel-tab-btn" role="tab" aria-selected="false" data-tab="json">JSON</button>
+            <button type="button" class="panel-tab-btn" role="tab" aria-selected="false" data-tab="mermaid">Mermaid</button>
+            <button type="button" class="panel-tab-btn" role="tab" aria-selected="false" data-tab="custom">Custom</button>
+          </div>
+
+          <!-- TAB 1: Solution ZIP / File Upload -->
+          <div class="panel-pane active" data-pane="solution">
+            <div class="dropzone" id="solutionDropzone" tabindex="0" role="button" aria-label="Upload solution.zip or definition.json">
+              <div class="dropzone-title">Drop solution.zip or definition.json</div>
+              <div class="dropzone-hint">or click to browse — unpacked 100% in your browser</div>
+              <input type="file" id="fileSolutionInput" accept=".zip,.json" hidden />
+            </div>
+
+            <div class="button-row">
+              <button type="button" class="btn btn-sm btn-primary" id="btnGenerateSampleZip">Load Demo .zip</button>
+              <button type="button" class="btn btn-sm" id="btnDownloadSampleZip">Download Demo .zip</button>
+            </div>
+
+            <div class="form-group">
+              <label id="solutionFlowListLabel">Solution Flows</label>
+              <div class="flow-list" id="solutionFlowList">
+                <div class="dropzone-hint">Upload a <code>solution.zip</code> or click <strong>Load Demo .zip</strong> to list flows and load any flow into the canvas.</div>
+              </div>
+            </div>
+          </div>
+
+          <!-- TAB 2: definition.json Editor -->
+          <div class="panel-pane" data-pane="json">
+            <div class="form-group" style="flex: 1; display: flex;">
+              <label for="txtDefinitionJson">Power Automate definition.json</label>
+              <textarea id="txtDefinitionJson" class="code-editor" spellcheck="false"></textarea>
+            </div>
+            <div class="button-row">
+              <button type="button" class="btn btn-primary btn-sm" id="btnRenderJson">Render JSON</button>
+              <button type="button" class="btn btn-sm" id="btnSyncJsonFromModel">Export JSON</button>
+              <button type="button" class="btn btn-sm" id="btnCopyJson">Copy</button>
+            </div>
+          </div>
+
+          <!-- TAB 3: Mermaid Bidirectional Bridge -->
+          <div class="panel-pane" data-pane="mermaid">
+            <div class="form-group" style="flex: 1; display: flex;">
+              <label for="txtMermaidCode">Mermaid Flowchart Code</label>
+              <textarea id="txtMermaidCode" class="code-editor" spellcheck="false"></textarea>
+            </div>
+            <label class="checkbox-row">
+              <input type="checkbox" id="chkIncludeMeta" checked />
+              <span>Embed <code>%% pa-meta:</code> comments (ignored by Mermaid, enables near-lossless re-import)</span>
+            </label>
+            <div class="button-row">
+              <button type="button" class="btn btn-primary btn-sm" id="btnImportMermaid">Import Mermaid</button>
+              <button type="button" class="btn btn-sm" id="btnExportMermaid">Export Mermaid</button>
+              <button type="button" class="btn btn-sm" id="btnCopyMermaid">Copy</button>
+            </div>
+          </div>
+
+          <!-- TAB 4: Custom Connectors -->
+          <div class="panel-pane" data-pane="custom">
+            <div class="dropzone-hint">
+              Register a custom icon &amp; display name for any custom connector API ID (try <code>shared_autoreview</code> from the default sample flow).
+            </div>
+            <div class="form-group">
+              <label for="txtCustomId">Connector API ID / Logical Name</label>
+              <input type="text" id="txtCustomId" class="form-input" placeholder="e.g. shared_autoreview" value="shared_autoreview" />
+            </div>
+            <div class="form-group">
+              <label for="txtCustomName">Display Name</label>
+              <input type="text" id="txtCustomName" class="form-input" placeholder="e.g. AutoReview ERP" value="AutoReview ERP" />
+            </div>
+            <div class="form-group">
+              <label for="txtCustomIconUrl">Custom Icon URL or Data URI</label>
+              <input type="text" id="txtCustomIconUrl" class="form-input" placeholder="https://... or upload image below" />
+            </div>
+            <div class="form-group">
+              <label for="fileCustomIcon">Or Upload Icon Image (PNG / SVG)</label>
+              <input type="file" id="fileCustomIcon" accept="image/*" class="form-input" />
+            </div>
+            <div class="button-row">
+              <button type="button" class="btn btn-primary btn-sm" id="btnSaveCustomConnector">Register &amp; Apply</button>
+              <button type="button" class="btn btn-sm" id="btnPresetCustomIcon">Sample SVG Icon</button>
+            </div>
+            <div class="form-group">
+              <label>Registered Custom Connectors</label>
+              <div class="flow-list" id="customConnectorList"></div>
+            </div>
+          </div>
+        </div>
+
+        <div class="diagram-stage" id="diagramMount"></div>
+      </div>
+    </section>
+
+    <section class="section" id="features">
+      <div class="section-header">
+        <div>
+          <span class="section-label">02 / Capabilities</span>
+          <h2 class="section-title">Built for Power Platform Documentation &amp; Reviews</h2>
+        </div>
+      </div>
+      <div class="feature-grid">
+        <article class="feature-card">
+          <span class="feature-index">01</span>
+          <h3>Authentic Power Automate v3 &amp; Agent Builder</h3>
+          <p>Styled with Microsoft Fluent UI v9 Power Automate colours. v3 mode opens the read-only inspector on the left with Parameters, Settings, and Code view; Agent Builder expands cards inline.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-index">02</span>
+          <h3>800+ Connector Icons via connectors.js</h3>
+          <p>Automatically resolves <code>OpenApiConnection</code>, legacy <code>ApiConnection</code>, and built-in control/data actions with connector-authentic brand strip colours and cached lookup.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-index">03</span>
+          <h3>Bidirectional Mermaid Bridge</h3>
+          <p>Exports valid Mermaid <code>flowchart TD</code> diagrams with hidden <code>%% pa-meta:</code> comments for lossless re-import, and infers triggers, branches, and connectors from plain hand-written Mermaid.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-index">04</span>
+          <h3>Custom Connectors &amp; Icons</h3>
+          <p>Register custom connector API IDs with PNG/SVG URLs or uploaded data URIs. Automatically detects unregistered custom APIs inside any uploaded flow.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-index">05</span>
+          <h3>Browser-Native solution.zip Reader</h3>
+          <p>Extracts Store and Deflate ZIP archives via <code>DecompressionStream</code>, reads workflow display names from <code>customizations.xml</code>, and lists every flow for one-click loading.</p>
+        </article>
+        <article class="feature-card">
+          <span class="feature-index">06</span>
+          <h3>Light &amp; Dark Mode Persisted</h3>
+          <p>Switches both the Swiss-minimal site chrome and the Power Automate Fluent diagram canvas between light and dark themes, remembered in <code>localStorage</code>.</p>
+        </article>
+      </div>
+    </section>
+
+    <section class="section" id="quickstart">
+      <div class="section-header">
+        <div>
+          <span class="section-label">03 / Developer Guide</span>
+          <h2 class="section-title">Quick Start Library API</h2>
+        </div>
+      </div>
+      <div class="docs-grid">
+        <div class="doc-card">
+          <h3>1. Mount &amp; Render definition.json</h3>
+          <pre class="doc-pre">&lt;link rel="stylesheet" href="./src/flowDiagram.css" /&gt;
+&lt;script src="./connectors.js"&gt;&lt;/script&gt;
+&lt;div id="myFlow"&gt;&lt;/div&gt;
+
+&lt;script type="module"&gt;
+  import { createFlowDiagram } from './src/flowDiagram.js';
+
+  const oDiagram = createFlowDiagram({
+    container: '#myFlow',
+    mode: 'v3',     // 'v3' (left panel) or 'agent' (inline)
+    theme: 'light'  // 'light' or 'dark'
+  });
+
+  oDiagram.loadDefinition(oDefinitionJson);
+&lt;/script&gt;</pre>
+        </div>
+        <div class="doc-card">
+          <h3>2. Custom Connectors, Mermaid &amp; solution.zip</h3>
+          <pre class="doc-pre">// Register a custom connector icon
+oDiagram.registerCustomConnector('shared_autoreview', {
+  displayName: 'AutoReview ERP',
+  iconUri: 'data:image/svg+xml;base64,...',
+  accentColor: '#0078D4'
+});
+
+// Bidirectional Mermaid export &amp; import
+const sMermaid = oDiagram.exportMermaid({ includeMetadata: true });
+oDiagram.loadMermaid(sMermaid);
+
+// Extract all flows from a solution.zip ArrayBuffer
+const oSolution = await oDiagram.extractFlowsFromSolutionZip(oZipBuffer);
+oDiagram.loadDefinition(oSolution.flows[0].definition);</pre>
+        </div>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <div class="footer-bottom">
+      <div class="footer-copyright">Copyright © 2026. All Rights Reserved.</div>
+      <div class="footer-meta">
+        <a href="https://wyattdave.com" target="_blank" rel="noopener noreferrer">WyattDave</a>
+        <a href="https://powerdevbox.com" target="_blank" rel="noopener noreferrer">Power DevBox</a>
+      </div>
+    </div>
+  </footer>
+
+  <!-- Load connector catalog first so aStandardImages & aConnectionTier are available -->
+  <script src="./connectors.js"></script>
+  <script type="module" src="./demo/app.js"></script>
+</body>
+</html>

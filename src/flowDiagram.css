@@ -1,0 +1,1164 @@
+/* ==========================================================================
+   FlowDiagram Library Styles
+   - Power Automate v3 Designer (Images 3, 4, 5): left-accent compact white cards,
+     solid coloured container headers (Scope #8c3900, Condition/Switch #48505a,
+     Apply to each / Do until #486991 / #34537b), True (#37710a) / False (#9c1b23)
+     branch pills, run-after status dots, LEFT slide-out inspector panel.
+   - Agent Builder / Agent Flows (Image 2): crisp white cards on white dotted
+     canvas, clean inline read-only form parameters, no connection reference
+     clutter, coloured container branch pills, run-after dots.
+   - Floating bottom-left canvas command dock (Image 6): expand/collapse all
+     containers, zoom in, zoom out, fit to screen, toggle interactive mini-map.
+   ========================================================================== */
+
+.fd-root {
+  /* Light Theme — Authentic White Power Automate / Agent Flows Palette */
+  --fd-brand: #0f6cbd;
+  --fd-brand-hover: #115ea3;
+  --fd-brand-soft: #ebf3fc;
+  --fd-brand-border: #b4d6fa;
+
+  --fd-bg-canvas: #ffffff;
+  --fd-bg-dot: #e1e1e1;
+  --fd-bg-surface: #ffffff;
+  --fd-bg-surface-elevated: #ffffff;
+  --fd-bg-container: #f8f8f6;
+  --fd-bg-subtle: #f5f5f5;
+  --fd-border: #d1d1d1;
+  --fd-border-card: #d6d6d6;
+  --fd-border-container: #8f8f8f;
+  --fd-border-strong: #a6a6a6;
+  --fd-text: #242424;
+  --fd-text-muted: #616161;
+  --fd-line: #a19f9d;
+
+  /* Authentic Power Automate Container & Status Colours */
+  --fd-hdr-condition: #48505a;
+  --fd-hdr-switch: #48505a;
+  --fd-hdr-scope: #8c3900;
+  --fd-hdr-foreach: #667587;
+  --fd-hdr-until: #34537b;
+  --fd-hdr-until-card: #667587;
+  --fd-pill-true: #37710a;
+  --fd-pill-false: #9c1b23;
+  --fd-pill-default: #48505a;
+
+  /* Run-After Status Dot Colours */
+  --fd-dot-succeeded: #107c10;
+  --fd-dot-timedout: #e98300;
+  --fd-dot-skipped: #8a8886;
+  --fd-dot-failed: #c50f1f;
+  --fd-dot-inactive: #d6d6d6;
+
+  /* Dynamic Content / Expression Chip (Power Automate Purple fx) */
+  --fd-fx-bg: #f6eefe;
+  --fd-fx-text: #6b21a8;
+  --fd-fx-border: #d8b4fe;
+  --fd-fx-badge-bg: #9333ea;
+
+  --fd-shadow: 0 1px 2px rgba(0, 0, 0, 0.06);
+  --fd-shadow-hover: 0 3px 10px rgba(0, 0, 0, 0.10);
+  --fd-panel-shadow: 4px 0 18px rgba(0, 0, 0, 0.08);
+  --fd-code-bg: #f5f5f5;
+
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  width: 100%;
+  min-height: 540px;
+  height: 100%;
+  background: var(--fd-bg-canvas);
+  color: var(--fd-text);
+  font-family: 'Segoe UI', -apple-system, BlinkMacSystemFont, Roboto, Helvetica, Arial, sans-serif;
+  font-size: 13px;
+  line-height: 1.45;
+  border: 1px solid var(--fd-border);
+  overflow: hidden;
+  box-sizing: border-box;
+}
+
+.fd-root *,
+.fd-root *::before,
+.fd-root *::after {
+  box-sizing: border-box;
+}
+
+/* Dark Theme — Fluent UI v9 Dark Tokens */
+.fd-root[data-fd-theme="dark"] {
+  --fd-brand: #479ef5;
+  --fd-brand-hover: #62abf5;
+  --fd-brand-soft: rgba(71, 158, 245, 0.16);
+  --fd-brand-border: rgba(71, 158, 245, 0.42);
+
+  --fd-bg-canvas: #1f1f1f;
+  --fd-bg-dot: #383838;
+  --fd-bg-surface: #242424;
+  --fd-bg-surface-elevated: #292929;
+  --fd-bg-container: #252524;
+  --fd-bg-subtle: #333333;
+  --fd-border: #3d3d3d;
+  --fd-border-card: #424242;
+  --fd-border-container: #5c5c5c;
+  --fd-border-strong: #5a5a5a;
+  --fd-text: #f5f5f5;
+  --fd-text-muted: #adadad;
+  --fd-line: #6e6e6e;
+  --fd-dot-inactive: #4d4d4d;
+
+  --fd-fx-bg: rgba(168, 85, 247, 0.22);
+  --fd-fx-text: #e9d5ff;
+  --fd-fx-border: rgba(192, 132, 252, 0.45);
+  --fd-fx-badge-bg: #a855f7;
+
+  --fd-shadow: 0 1px 4px rgba(0, 0, 0, 0.40);
+  --fd-shadow-hover: 0 4px 14px rgba(0, 0, 0, 0.52);
+  --fd-panel-shadow: 6px 0 24px rgba(0, 0, 0, 0.50);
+  --fd-code-bg: #181818;
+}
+
+/* ==========================================================================
+   Top Designer Command Bar
+   ========================================================================== */
+.fd-toolbar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 10px;
+  padding: 8px 16px;
+  background: var(--fd-bg-surface-elevated);
+  border-bottom: 1px solid var(--fd-border);
+  flex-wrap: wrap;
+  z-index: 8;
+}
+
+.fd-toolbar-title {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  min-width: 0;
+}
+
+.fd-flow-name {
+  font-weight: 600;
+  font-size: 13.5px;
+  color: var(--fd-text);
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  max-width: 380px;
+}
+
+.fd-badge {
+  display: inline-flex;
+  align-items: center;
+  padding: 2px 8px;
+  border-radius: 4px;
+  font-size: 11px;
+  font-weight: 600;
+  background: var(--fd-bg-subtle);
+  color: var(--fd-text-muted);
+  border: 1px solid var(--fd-border);
+  white-space: nowrap;
+}
+
+.fd-badge-brand {
+  background: var(--fd-brand-soft);
+  color: var(--fd-brand);
+  border-color: var(--fd-brand-border);
+}
+
+.fd-toolbar-controls {
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  flex-wrap: wrap;
+}
+
+.fd-segmented {
+  display: inline-flex;
+  background: var(--fd-bg-subtle);
+  border: 1px solid var(--fd-border);
+  border-radius: 6px;
+  padding: 2px;
+}
+
+.fd-seg-btn {
+  border: none;
+  background: transparent;
+  color: var(--fd-text-muted);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 11px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: background 0.15s ease, color 0.15s ease;
+}
+
+.fd-seg-btn[aria-pressed="true"] {
+  background: var(--fd-brand);
+  color: #ffffff;
+}
+
+.fd-btn {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  gap: 5px;
+  border: 1px solid var(--fd-border);
+  background: var(--fd-bg-surface-elevated);
+  color: var(--fd-text);
+  font-family: inherit;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 5px 10px;
+  border-radius: 4px;
+  cursor: pointer;
+  transition: border-color 0.15s ease, background 0.15s ease;
+}
+
+.fd-btn:hover {
+  border-color: var(--fd-brand);
+  background: var(--fd-brand-soft);
+  color: var(--fd-brand);
+}
+
+/* ==========================================================================
+   Workspace: LEFT Side Panel + Canvas Viewport + Floating Command Dock + Minimap
+   ========================================================================== */
+.fd-workspace {
+  position: relative;
+  flex: 1;
+  display: flex;
+  flex-direction: row;
+  min-height: 0;
+  overflow: hidden;
+}
+
+.fd-canvas-area {
+  position: relative;
+  flex: 1;
+  min-width: 0;
+  display: flex;
+  overflow: hidden;
+}
+
+.fd-canvas-scroll {
+  flex: 1;
+  overflow: auto;
+  padding: 36px 56px 96px 76px;
+  background-color: var(--fd-bg-canvas);
+  background-image: radial-gradient(var(--fd-bg-dot) 1.15px, transparent 1.15px);
+  background-size: 16px 16px;
+}
+
+.fd-canvas-inner {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  transform-origin: top center;
+  transition: transform 0.15s ease;
+  min-width: max-content;
+  margin: 0 auto;
+}
+
+/* ==========================================================================
+   Floating Bottom-Left Canvas Controls Dock (Image 6)
+   ========================================================================== */
+.fd-canvas-dock {
+  position: absolute;
+  left: 14px;
+  bottom: 14px;
+  z-index: 12;
+  display: flex;
+  flex-direction: column;
+  background: var(--fd-bg-surface-elevated);
+  border: 1px solid var(--fd-border);
+  border-radius: 6px;
+  box-shadow: 0 2px 10px rgba(0, 0, 0, 0.10);
+  overflow: hidden;
+}
+
+.fd-dock-btn {
+  width: 36px;
+  height: 36px;
+  border: none;
+  border-bottom: 1px solid var(--fd-bg-subtle);
+  background: transparent;
+  color: var(--fd-text);
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  cursor: pointer;
+  transition: background 0.12s ease, color 0.12s ease;
+}
+
+.fd-dock-btn:last-child {
+  border-bottom: none;
+}
+
+.fd-dock-btn:hover {
+  background: var(--fd-bg-subtle);
+  color: var(--fd-brand);
+}
+
+.fd-dock-btn[aria-pressed="true"] {
+  background: var(--fd-brand-soft);
+  color: var(--fd-brand);
+}
+
+.fd-dock-btn svg {
+  width: 17px;
+  height: 17px;
+  display: block;
+}
+
+.fd-zoom-badge {
+  position: absolute;
+  left: 60px;
+  bottom: 18px;
+  z-index: 11;
+  font-size: 11px;
+  font-weight: 600;
+  padding: 3px 8px;
+  border-radius: 4px;
+  background: var(--fd-bg-surface-elevated);
+  border: 1px solid var(--fd-border);
+  color: var(--fd-text-muted);
+  box-shadow: var(--fd-shadow);
+  pointer-events: none;
+}
+
+/* ==========================================================================
+   Interactive Mini Map Overlay (Bottom-Right)
+   ========================================================================== */
+.fd-minimap {
+  position: absolute;
+  right: 16px;
+  bottom: 16px;
+  z-index: 12;
+  width: 196px;
+  height: 144px;
+  background: var(--fd-bg-surface-elevated);
+  border: 1px solid var(--fd-border);
+  border-radius: 6px;
+  box-shadow: 0 4px 16px rgba(0, 0, 0, 0.14);
+  display: flex;
+  flex-direction: column;
+  overflow: hidden;
+}
+
+.fd-minimap-header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  padding: 4px 8px;
+  font-size: 10px;
+  font-weight: 600;
+  color: var(--fd-text-muted);
+  border-bottom: 1px solid var(--fd-border);
+  background: var(--fd-bg-subtle);
+}
+
+.fd-minimap-stage {
+  position: relative;
+  flex: 1;
+  overflow: hidden;
+  cursor: pointer;
+  background: var(--fd-bg-canvas);
+}
+
+.fd-minimap-svg {
+  width: 100%;
+  height: 100%;
+  display: block;
+}
+
+.fd-minimap-viewport {
+  position: absolute;
+  border: 1.5px solid var(--fd-brand);
+  background: rgba(15, 108, 189, 0.12);
+  pointer-events: none;
+  border-radius: 2px;
+}
+
+/* ==========================================================================
+   Flow Connectors, Plus Indicators & Run-After Colour Dots
+   ========================================================================== */
+.fd-sequence {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+}
+
+.fd-connector-line {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-height: 36px;
+  justify-content: center;
+}
+
+.fd-connector-stem-top,
+.fd-connector-stem-bottom {
+  width: 1.5px;
+  height: 10px;
+  background: var(--fd-line);
+}
+
+.fd-connector-stem-top.fd-connector-dashed,
+.fd-connector-stem-bottom.fd-connector-dashed {
+  background: repeating-linear-gradient(
+    to bottom,
+    var(--fd-line) 0px,
+    var(--fd-line) 3px,
+    transparent 3px,
+    transparent 6px
+  );
+}
+
+.fd-connector-plus {
+  width: 18px;
+  height: 18px;
+  border-radius: 50%;
+  border: 1px solid var(--fd-line);
+  background: var(--fd-bg-surface-elevated);
+  color: var(--fd-brand);
+  font-size: 13px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.fd-root[data-fd-mode="agent"] .fd-connector-plus {
+  color: var(--fd-text-muted);
+}
+
+.fd-connector-arrow {
+  width: 0;
+  height: 0;
+  border-left: 4px solid transparent;
+  border-right: 4px solid transparent;
+  border-top: 5px solid var(--fd-line);
+}
+
+/* Run-After Coloured Status Dots (Images 2, 3, 4, 5) */
+.fd-runafter-dots {
+  display: inline-flex;
+  align-items: center;
+  gap: 3px;
+  padding: 2px 5px;
+  margin-bottom: 2px;
+  background: var(--fd-bg-canvas);
+  border-radius: 999px;
+}
+
+.fd-runafter-dot {
+  width: 6px;
+  height: 6px;
+  border-radius: 50%;
+  display: inline-block;
+  background: var(--fd-dot-inactive);
+}
+
+.fd-runafter-dot[data-status="Succeeded"][data-active="true"] {
+  background: var(--fd-dot-succeeded);
+}
+
+.fd-runafter-dot[data-status="TimedOut"][data-active="true"] {
+  background: var(--fd-dot-timedout);
+}
+
+.fd-runafter-dot[data-status="Skipped"][data-active="true"] {
+  background: var(--fd-dot-skipped);
+}
+
+.fd-runafter-dot[data-status="Failed"][data-active="true"] {
+  background: var(--fd-dot-failed);
+}
+
+/* Parallel branch wrapper (Images 3–5 dashed exception fork) */
+.fd-parallel-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 28px;
+  position: relative;
+  padding-top: 12px;
+}
+
+.fd-parallel-row::before {
+  content: '';
+  position: absolute;
+  top: 0;
+  left: 112px;
+  right: 112px;
+  height: 1.5px;
+  background: var(--fd-line);
+}
+
+.fd-parallel-row.fd-parallel-has-dashed::before {
+  background: repeating-linear-gradient(
+    to right,
+    var(--fd-line) 0px,
+    var(--fd-line) 4px,
+    transparent 4px,
+    transparent 8px
+  );
+}
+
+.fd-parallel-col {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+/* ==========================================================================
+   Power Automate v3 Compact Card (Images 3, 4, 5)
+   White card + 4px LEFT coloured accent bar, clean icon + title
+   ========================================================================== */
+.fd-node {
+  position: relative;
+  width: 224px;
+  background: var(--fd-bg-surface-elevated);
+  border: 1px solid var(--fd-border-card);
+  border-left: 4px solid var(--fd-node-color, var(--fd-brand));
+  border-radius: 5px;
+  box-shadow: var(--fd-shadow);
+  transition: border-color 0.14s ease, box-shadow 0.14s ease;
+  overflow: hidden;
+}
+
+.fd-node:hover {
+  border-color: var(--fd-border-strong);
+  border-left-color: var(--fd-node-color, var(--fd-brand));
+  box-shadow: var(--fd-shadow-hover);
+}
+
+.fd-node.fd-node-selected {
+  border-color: var(--fd-brand);
+  box-shadow: 0 0 0 2px var(--fd-brand), var(--fd-shadow-hover);
+}
+
+.fd-node-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 9px 11px;
+  width: 100%;
+  border: none;
+  background: transparent;
+  color: inherit;
+  font-family: inherit;
+  text-align: left;
+  cursor: pointer;
+  min-width: 0;
+}
+
+.fd-node-icon-wrap {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  overflow: hidden;
+  flex-shrink: 0;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fd-node-icon {
+  width: 24px;
+  height: 24px;
+  object-fit: contain;
+  display: block;
+}
+
+.fd-node-titles {
+  flex: 1;
+  min-width: 0;
+}
+
+.fd-node-title {
+  font-weight: 600;
+  font-size: 12.5px;
+  line-height: 1.3;
+  color: var(--fd-text);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+}
+
+.fd-node-meta-sub {
+  font-size: 11px;
+  color: var(--fd-text-muted);
+  margin-top: 2px;
+}
+
+.fd-node-chevron {
+  width: 18px;
+  height: 18px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  color: var(--fd-text-muted);
+  font-size: 11px;
+  flex-shrink: 0;
+  transition: transform 0.16s ease;
+}
+
+.fd-node[data-expanded="true"] .fd-node-chevron {
+  transform: rotate(180deg);
+}
+
+/* ==========================================================================
+   Power Automate v3 Container Styling (Images 3, 4, 5)
+   Full solid coloured header straddling the top of the rounded container box
+   ========================================================================== */
+.fd-container-wrap {
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  position: relative;
+}
+
+.fd-v3-container {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  margin-top: 18px;
+  padding: 26px 18px 16px;
+  background: var(--fd-bg-container);
+  border: 1.5px solid var(--fd-border-container);
+  border-radius: 8px;
+  min-width: 264px;
+}
+
+.fd-v3-container[data-collapsed="true"] {
+  padding-bottom: 10px;
+}
+
+.fd-v3-container-bar {
+  position: absolute;
+  top: -19px;
+  left: 50%;
+  transform: translateX(-50%);
+  min-width: 214px;
+  max-width: calc(100% - 24px);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 7px 11px;
+  border-radius: 4px;
+  color: #ffffff;
+  background: var(--fd-hdr-condition);
+  border: 1px solid transparent;
+  box-shadow: 0 1px 4px rgba(0, 0, 0, 0.16);
+  cursor: pointer;
+  z-index: 2;
+}
+
+.fd-v3-container-bar.fd-node-selected {
+  outline: 2px solid var(--fd-brand);
+  outline-offset: 1px;
+}
+
+.fd-v3-container-bar[data-container-type="Scope"] {
+  background: var(--fd-hdr-scope);
+}
+
+.fd-v3-container-bar[data-container-type="Foreach"] {
+  background: var(--fd-hdr-foreach);
+}
+
+.fd-v3-container-bar[data-container-type="If"],
+.fd-v3-container-bar[data-container-type="Switch"] {
+  background: var(--fd-hdr-condition);
+}
+
+.fd-v3-container-bar .fd-node-icon-wrap {
+  width: 20px;
+  height: 20px;
+  background: rgba(255, 255, 255, 0.12);
+}
+
+.fd-v3-container-bar .fd-node-icon {
+  width: 18px;
+  height: 18px;
+}
+
+.fd-v3-container-bar-title {
+  flex: 1;
+  font-size: 12.5px;
+  font-weight: 600;
+  color: #ffffff;
+  white-space: nowrap;
+  overflow: hidden;
+  text-overflow: ellipsis;
+  text-align: left;
+}
+
+.fd-v3-collapse-toggle {
+  border: none;
+  background: transparent;
+  color: #ffffff;
+  font-size: 11px;
+  cursor: pointer;
+  padding: 2px 4px;
+  border-radius: 3px;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+}
+
+.fd-v3-collapse-toggle:hover {
+  background: rgba(255, 255, 255, 0.18);
+}
+
+/* Do-Until Container (Images 2, 3, 4, 5): small "Do ^" pill on top, "Do until" card at bottom */
+.fd-do-pill {
+  position: absolute;
+  top: -13px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 6px;
+  padding: 3px 12px;
+  border-radius: 4px;
+  background: var(--fd-hdr-until);
+  color: #ffffff;
+  font-size: 11.5px;
+  font-weight: 600;
+  border: none;
+  cursor: pointer;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.18);
+  z-index: 2;
+}
+
+.fd-until-footer-card {
+  width: 224px;
+  margin-top: 8px;
+  background: var(--fd-hdr-until-card);
+  color: #ffffff;
+  border-radius: 5px;
+  border: 1px solid transparent;
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  padding: 9px 11px;
+  cursor: pointer;
+  box-shadow: var(--fd-shadow);
+}
+
+.fd-until-footer-card.fd-node-selected {
+  outline: 2px solid var(--fd-brand);
+  outline-offset: 1px;
+}
+
+.fd-until-footer-card .fd-node-title {
+  color: #ffffff;
+}
+
+/* Branch Columns inside Condition / Switch (Images 2, 3, 4, 5) */
+.fd-branches-row {
+  display: flex;
+  align-items: flex-start;
+  justify-content: center;
+  gap: 18px;
+  margin-top: 14px;
+  width: 100%;
+}
+
+.fd-branch-column {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  min-width: 244px;
+  margin-top: 12px;
+  padding: 20px 14px 14px;
+  border-radius: 8px;
+  background: var(--fd-bg-surface);
+  border: 1px solid var(--fd-border-container);
+}
+
+.fd-branch-pill {
+  position: absolute;
+  top: -12px;
+  left: 50%;
+  transform: translateX(-50%);
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 3px 12px;
+  border-radius: 4px;
+  background: var(--fd-pill-default);
+  color: #ffffff;
+  white-space: nowrap;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.14);
+}
+
+.fd-branch-pill[data-branch-kind="yes"] {
+  background: var(--fd-pill-true);
+}
+
+.fd-branch-pill[data-branch-kind="no"] {
+  background: var(--fd-pill-false);
+}
+
+.fd-branch-empty {
+  font-size: 11px;
+  color: var(--fd-text-muted);
+  padding: 8px 12px;
+}
+
+.fd-collapsed-summary {
+  font-size: 11.5px;
+  color: var(--fd-text-muted);
+  padding: 4px 10px;
+}
+
+/* ==========================================================================
+   Agent Builder / Agent Flows Mode Overrides (Image 2)
+   Pure white cards, clean borders, no left colour bar, inline form fields
+   ========================================================================== */
+.fd-root[data-fd-mode="agent"] .fd-node {
+  width: 344px;
+  border-left: 1px solid var(--fd-border-card);
+  border-radius: 8px;
+  box-shadow: 0 1px 3px rgba(0, 0, 0, 0.05);
+}
+
+.fd-root[data-fd-mode="agent"] .fd-node.fd-node-selected {
+  border-color: var(--fd-brand);
+  box-shadow: 0 0 0 1.5px var(--fd-brand), 0 3px 10px rgba(0, 0, 0, 0.08);
+}
+
+.fd-root[data-fd-mode="agent"] .fd-node-header {
+  padding: 10px 13px;
+}
+
+/* Agent Builder Containers (Image 2): crisp light outer box + white header card inside */
+.fd-agent-container {
+  position: relative;
+  display: flex;
+  flex-direction: column;
+  align-items: center;
+  padding: 12px 14px 14px;
+  background: var(--fd-bg-container);
+  border: 1px solid var(--fd-border);
+  border-radius: 8px;
+  min-width: 372px;
+}
+
+.fd-agent-container[data-container-type="Scope"] {
+  background: var(--fd-bg-surface);
+}
+
+.fd-agent-container[data-container-type="Until"] {
+  margin-top: 14px;
+  padding-top: 20px;
+}
+
+.fd-agent-case-header {
+  width: 100%;
+  background: var(--fd-hdr-switch);
+  color: #ffffff;
+  font-size: 12px;
+  font-weight: 600;
+  padding: 7px 12px;
+  border-radius: 6px 6px 0 0;
+  margin-bottom: 8px;
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+}
+
+.fd-root[data-fd-mode="agent"] .fd-branch-column[data-branch-kind="case"] {
+  padding-top: 0;
+  margin-top: 4px;
+  overflow: hidden;
+}
+
+.fd-agent-case-equals {
+  width: 100%;
+  padding: 4px 2px 10px;
+}
+
+.fd-inline-body {
+  border-top: 1px solid var(--fd-bg-subtle);
+  background: var(--fd-bg-surface-elevated);
+  padding: 10px 13px 13px;
+  display: flex;
+  flex-direction: column;
+  gap: 9px;
+  min-width: 0;
+  overflow: hidden;
+}
+
+.fd-info-callout {
+  font-size: 11.5px;
+  color: var(--fd-text-muted);
+  background: var(--fd-brand-soft);
+  border: 1px solid var(--fd-brand-border);
+  border-radius: 4px;
+  padding: 7px 10px;
+}
+
+/* ==========================================================================
+   Power Automate v3 LEFT Slide-Out Inspector Panel (Images 3, 4, 5)
+   ========================================================================== */
+.fd-side-panel {
+  width: 396px;
+  max-width: 92%;
+  background: var(--fd-bg-surface-elevated);
+  border-right: 1px solid var(--fd-border);
+  box-shadow: var(--fd-panel-shadow);
+  display: flex;
+  flex-direction: column;
+  z-index: 15;
+  overflow: hidden;
+  flex-shrink: 0;
+  animation: fdSlideInLeft 0.16s ease;
+}
+
+@keyframes fdSlideInLeft {
+  from { transform: translateX(-24px); opacity: 0.5; }
+  to { transform: translateX(0); opacity: 1; }
+}
+
+.fd-side-panel-header {
+  display: flex;
+  align-items: center;
+  gap: 10px;
+  padding: 12px 14px;
+  border-bottom: 1px solid var(--fd-bg-subtle);
+  background: var(--fd-bg-surface-elevated);
+}
+
+.fd-side-panel-title-box {
+  flex: 1;
+  min-width: 0;
+  border: 1px solid var(--fd-border);
+  border-radius: 4px;
+  padding: 5px 9px;
+  font-size: 13.5px;
+  font-weight: 600;
+  color: var(--fd-text);
+  background: var(--fd-bg-surface-elevated);
+  overflow-wrap: anywhere;
+}
+
+.fd-close-btn {
+  border: 1px solid transparent;
+  background: transparent;
+  color: var(--fd-text-muted);
+  width: 28px;
+  height: 28px;
+  border-radius: 4px;
+  cursor: pointer;
+  font-size: 15px;
+  line-height: 1;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  flex-shrink: 0;
+}
+
+.fd-close-btn:hover {
+  background: var(--fd-bg-subtle);
+  color: var(--fd-text);
+}
+
+.fd-panel-tabs {
+  display: flex;
+  border-bottom: 1px solid var(--fd-border);
+  background: var(--fd-bg-surface-elevated);
+  padding: 0 14px;
+  gap: 14px;
+}
+
+.fd-panel-tab {
+  border: none;
+  border-bottom: 2px solid transparent;
+  background: transparent;
+  color: var(--fd-text-muted);
+  font-family: inherit;
+  font-size: 12.5px;
+  font-weight: 600;
+  padding: 9px 2px;
+  cursor: pointer;
+}
+
+.fd-panel-tab:hover {
+  color: var(--fd-text);
+}
+
+.fd-panel-tab[aria-selected="true"] {
+  color: var(--fd-text);
+  border-bottom-color: var(--fd-brand);
+}
+
+.fd-side-panel-body {
+  flex: 1;
+  overflow-y: auto;
+  overflow-x: hidden;
+  padding: 16px;
+  background: var(--fd-bg-surface-elevated);
+  display: flex;
+  flex-direction: column;
+  gap: 14px;
+}
+
+.fd-panel-connection-footer {
+  margin-top: 8px;
+  padding-top: 12px;
+  border-top: 1px solid var(--fd-border);
+  display: flex;
+  align-items: center;
+  gap: 8px;
+  font-size: 12px;
+  color: var(--fd-text-muted);
+}
+
+/* ==========================================================================
+   Read-Only Form Fields, Condition Rows & Overflow-Safe Expression Chips
+   ========================================================================== */
+.fd-field {
+  display: flex;
+  flex-direction: column;
+  gap: 4px;
+  min-width: 0;
+  max-width: 100%;
+}
+
+.fd-field-label {
+  font-size: 12px;
+  font-weight: 500;
+  color: var(--fd-text);
+}
+
+.fd-field-value {
+  background: var(--fd-bg-surface-elevated);
+  border: 1px solid var(--fd-border);
+  border-radius: 4px;
+  padding: 6px 9px;
+  font-size: 12px;
+  color: var(--fd-text);
+  min-width: 0;
+  max-width: 100%;
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  white-space: pre-wrap;
+  line-height: 1.5;
+}
+
+/* Overflow-safe Power Automate purple fx expression pill */
+.fd-expr-chip {
+  display: inline;
+  box-decoration-break: clone;
+  -webkit-box-decoration-break: clone;
+  font-family: Consolas, 'Cascadia Code', monospace;
+  font-size: 11px;
+  padding: 1px 6px;
+  border-radius: 4px;
+  background: var(--fd-fx-bg);
+  color: var(--fd-fx-text);
+  border: 1px solid var(--fd-fx-border);
+  overflow-wrap: anywhere;
+  word-break: break-word;
+  max-width: 100%;
+}
+
+.fd-expr-fx {
+  display: inline-block;
+  font-family: Georgia, serif;
+  font-style: italic;
+  font-weight: 700;
+  font-size: 10px;
+  padding: 0 4px;
+  margin-right: 4px;
+  border-radius: 3px;
+  background: var(--fd-fx-badge-bg);
+  color: #ffffff;
+  vertical-align: baseline;
+}
+
+/* Condition Expression Visual Row (Images 2 & 4) */
+.fd-cond-group {
+  display: flex;
+  flex-direction: column;
+  gap: 6px;
+  min-width: 0;
+}
+
+.fd-cond-combinator {
+  display: inline-block;
+  width: fit-content;
+  font-size: 11.5px;
+  font-weight: 600;
+  padding: 3px 9px;
+  border: 1px solid var(--fd-border);
+  border-radius: 4px;
+  background: var(--fd-bg-surface-elevated);
+}
+
+.fd-cond-row {
+  display: grid;
+  grid-template-columns: minmax(0, 1fr) auto minmax(0, 1fr);
+  gap: 6px;
+  align-items: center;
+  min-width: 0;
+}
+
+.fd-cond-op {
+  font-size: 11px;
+  padding: 5px 8px;
+  border: 1px solid var(--fd-border);
+  border-radius: 4px;
+  background: var(--fd-bg-subtle);
+  color: var(--fd-text-muted);
+  white-space: nowrap;
+}
+
+.fd-code-block {
+  background: var(--fd-code-bg);
+  border: 1px solid var(--fd-border);
+  border-radius: 4px;
+  padding: 10px 12px;
+  font-family: Consolas, 'Cascadia Code', monospace;
+  font-size: 11.5px;
+  line-height: 1.45;
+  overflow-x: auto;
+  white-space: pre;
+  color: var(--fd-text);
+  margin: 0;
+  max-width: 100%;
+}
+
+.fd-empty-state {
+  padding: 40px 24px;
+  text-align: center;
+  color: var(--fd-text-muted);
+}
+
+@media (max-width: 780px) {
+  .fd-side-panel {
+    position: absolute;
+    top: 0;
+    left: 0;
+    bottom: 0;
+    width: 100%;
+    max-width: 100%;
+  }
+  .fd-branches-row {
+    flex-direction: column;
+    align-items: center;
+  }
+}
