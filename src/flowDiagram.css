@@ -866,6 +866,10 @@
   padding-top: 20px;
 }
 
+.fd-agent-container[data-collapsed="true"] {
+  padding: 8px 10px;
+}
+
 .fd-agent-case-header {
   width: 100%;
   background: var(--fd-hdr-switch);

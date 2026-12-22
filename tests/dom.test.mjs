@@ -81,7 +81,7 @@ vm.runInNewContext(sConnectorsSource + '\nthis.__exports = { aStandardImages, aC
 
 const { createFlowDiagram } = await import('../src/flowDiagram.js');
 const { tokenizeExpressions } = await import('../src/renderer.js');
-const { oSharePointApprovalFlow } = await import('../demo/sampleFlows.js');
+const { oSharePointApprovalFlow, oAgentTriageSwitchFlow } = await import('../demo/sampleFlows.js');
 
 // 1. Verify balanced expression tokenizer handles nested parentheses like @parameters('Fusion-Site (so_FusionSite)')
 const aTokens1 = tokenizeExpressions("@parameters('Fusion-Site (so_FusionSite)')");
@@ -182,6 +182,45 @@ assert.ok(!aInline[0].textContent.includes('Connection Reference'), 'Agent Build
 eMount.findAll((eN) => eN.dataset.nodeTrigger === 'Sync_to_Custom_AutoReview_ERP')[0].click();
 assert.equal(eMount.findAll((eN) => eN.dataset.nodeInlineId === 'Sync_to_Custom_AutoReview_ERP').length, 0);
 
+// 4b. Agent Builder container collapse hides nested actions inside Scope, Foreach, and Condition (If)
+const aScopeBefore = eMount.findAll((eN) => eN.dataset.containerId === 'Try_Process_Expense');
+assert.equal(aScopeBefore.length, 1);
+assert.equal(aScopeBefore[0].dataset.collapsed, 'false');
+assert.equal(eMount.findAll((eN) => eN.dataset.nodeId === 'Check_Amount_Threshold').length, 1);
+assert.equal(eMount.findAll((eN) => eN.dataset.nodeId === 'Sync_to_Custom_AutoReview_ERP').length, 1);
+
+// Click Condition (If) header in Agent Builder mode -> collapses Condition and hides its branch actions
+eMount.findAll((eN) => eN.dataset.nodeTrigger === 'Check_Amount_Threshold')[0].click();
+assert.equal(eMount.findAll((eN) => eN.dataset.containerId === 'Check_Amount_Threshold')[0].dataset.collapsed, 'true');
+assert.equal(eMount.findAll((eN) => eN.dataset.nodeId === 'Post_Executive_Teams_Alert').length, 0, 'Collapsing Condition in agent mode must hide Yes branch actions');
+assert.equal(eMount.findAll((eN) => eN.dataset.nodeId === 'Sync_to_Custom_AutoReview_ERP').length, 0, 'Collapsing Condition in agent mode must hide No branch actions');
+assert.equal(eMount.findAll((eN) => eN.dataset.nodeInlineId === 'Check_Amount_Threshold').length, 0, 'Collapsed Condition should hide its inline parameters too');
+
+// Click Condition header again -> expands Condition, shows branch actions & inline condition expression
+eMount.findAll((eN) => eN.dataset.nodeTrigger === 'Check_Amount_Threshold')[0].click();
+assert.equal(eMount.findAll((eN) => eN.dataset.containerId === 'Check_Amount_Threshold')[0].dataset.collapsed, 'false');
+assert.equal(eMount.findAll((eN) => eN.dataset.nodeId === 'Sync_to_Custom_AutoReview_ERP').length, 1, 'Re-expanding Condition in agent mode must show nested actions again');
+assert.equal(eMount.findAll((eN) => eN.dataset.nodeInlineId === 'Check_Amount_Threshold').length, 1, 'Re-expanding Condition in agent mode should show its inline expression');
+
+// Click Scope header in Agent Builder mode -> collapses Scope and hides all nested Foreach/If/action steps
+eMount.findAll((eN) => eN.dataset.nodeTrigger === 'Try_Process_Expense')[0].click();
+assert.equal(eMount.findAll((eN) => eN.dataset.containerId === 'Try_Process_Expense')[0].dataset.collapsed, 'true');
+assert.equal(eMount.findAll((eN) => eN.dataset.nodeId === 'Apply_to_each_Line_Item').length, 0, 'Collapsing Scope in agent mode must hide nested Foreach');
+assert.equal(eMount.findAll((eN) => eN.dataset.nodeId === 'Run_Excel_Summary_Script').length, 0, 'Collapsing Scope in agent mode must hide nested actions');
+
+// Click toolbar Collapse Cards / Expand Cards button in Agent Builder mode
+const eToolbarToggle = eMount.findAll((eN) => eN.dataset.toolbarAction === 'toggle-agent-cards')[0];
+assert.equal(eToolbarToggle.textContent, 'Collapse Cards');
+eToolbarToggle.click();
+assert.ok(oDiagram.getState().collapsedContainers.length >= 3, 'Collapse Cards in agent mode should collapse all containers');
+assert.equal(eMount.findAll((eN) => eN.dataset.nodeId === 'Sync_to_Custom_AutoReview_ERP').length, 0);
+
+const eToolbarExpand = eMount.findAll((eN) => eN.dataset.toolbarAction === 'toggle-agent-cards')[0];
+assert.equal(eToolbarExpand.textContent, 'Expand Cards');
+eToolbarExpand.click();
+assert.equal(oDiagram.getState().collapsedContainers.length, 0, 'Expand Cards in agent mode should expand all containers');
+assert.equal(eMount.findAll((eN) => eN.dataset.nodeId === 'Sync_to_Custom_AutoReview_ERP').length, 1);
+
 // 5. Custom connector registration updates rendered DOM icon
 const sCustomIcon = 'data:image/svg+xml;base64,CUSTOM_TEST_ICON';
 oDiagram.registerCustomConnector('shared_autoreview', {
@@ -190,5 +229,18 @@ oDiagram.registerCustomConnector('shared_autoreview', {
 });
 const aCustomImgs = eMount.findAll((eN) => eN.tagName === 'IMG' && eN.attributes.src === sCustomIcon);
 assert.equal(aCustomImgs.length, 1);
+
+// 6. Verify Switch container collapse in Agent Builder mode hides case columns & actions
+oDiagram.loadDefinition(oAgentTriageSwitchFlow);
+oDiagram.setMode('agent');
+assert.equal(eMount.findAll((eN) => eN.dataset.nodeId === 'Create_Urgent_Dataverse_Row').length, 1);
+eMount.findAll((eN) => eN.dataset.nodeTrigger === 'Route_by_Priority')[0].click();
+assert.equal(eMount.findAll((eN) => eN.dataset.containerId === 'Route_by_Priority')[0].dataset.collapsed, 'true');
+assert.equal(eMount.findAll((eN) => eN.dataset.nodeId === 'Create_Urgent_Dataverse_Row').length, 0, 'Collapsing Switch in agent mode must hide case actions');
+assert.equal(eMount.findAll((eN) => eN.dataset.nodeId === 'Compose_Default_Summary').length, 0, 'Collapsing Switch in agent mode must hide default actions');
+// Re-expand Switch via header click
+eMount.findAll((eN) => eN.dataset.nodeTrigger === 'Route_by_Priority')[0].click();
+assert.equal(eMount.findAll((eN) => eN.dataset.containerId === 'Route_by_Priority')[0].dataset.collapsed, 'false');
+assert.equal(eMount.findAll((eN) => eN.dataset.nodeId === 'Create_Urgent_Dataverse_Row').length, 1);
 
 console.log('PASS: All DOM integration tests (expression tokenizer, v3 containers, Agent Builder inline UI, run-after dots, dock commands & mini map)');

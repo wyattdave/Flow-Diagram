@@ -48,6 +48,15 @@ await runTest('Connector registry loads connectors.js and resolves built-ins & A
   });
   assert.equal(oCustomFallback.isCustom, true);
   assert.equal(oCustomFallback.tier, 'Custom');
+  assert.ok(oCustomFallback.iconUri.startsWith('data:image/svg+xml;base64,'), 'Unregistered custom connector should use bundled SVG data URI');
+  const sDecodedCustomSvg = Buffer.from(oCustomFallback.iconUri.replace('data:image/svg+xml;base64,', ''), 'base64').toString('utf8');
+  assert.ok(sDecodedCustomSvg.includes('#00C853'), 'Default custom connector icon should use generic green globe SVG');
+
+  // Register custom connector without uploading an icon -> uses default green globe icon
+  const oRegisteredNoIcon = oRegistry.registerCustomConnector('shared_noicon_erp', {
+    displayName: 'No Icon ERP'
+  });
+  assert.equal(oRegisteredNoIcon.iconUri, oCustomFallback.iconUri, 'Custom connector without uploaded icon should fall back to generic green globe icon');
 
   // Register custom connector override
   oRegistry.registerCustomConnector('shared_autoreview', {

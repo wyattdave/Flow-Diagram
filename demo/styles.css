@@ -415,6 +415,7 @@ code {
   display: flex;
   flex-direction: column;
   overflow: hidden;
+  height: 760px;
   min-height: 760px;
 }
 
@@ -627,8 +628,8 @@ code {
 }
 
 .diagram-stage {
-  height: 760px;
-  min-height: 720px;
+  min-height: 760px;
+  height: 100%;
   min-width: 0;
   display: flex;
   background: var(--color-white);
@@ -774,7 +775,11 @@ code {
     grid-template-columns: 1fr;
   }
   .control-panel {
+    height: auto;
     min-height: auto;
+  }
+  .diagram-stage {
+    height: 720px;
   }
   .feature-grid {
     grid-template-columns: repeat(2, 1fr);

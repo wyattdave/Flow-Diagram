@@ -534,8 +534,7 @@ document.getElementById('btnSaveCustomConnector').addEventListener('click', () =
   try {
     oDiagram.registerCustomConnector(sId, {
       displayName: sDisplayName,
-      iconUri: sIconUri || SAMPLE_CUSTOM_ICON_URI,
-      accentColor: '#0078D4'
+      iconUri: sIconUri || undefined
     });
     persistCustomConnectors(oDiagram.getCustomConnectors());
     renderCustomConnectorList();

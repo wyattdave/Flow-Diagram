@@ -8,7 +8,7 @@
 //    Zoom Out, Fit to Screen, Toggle Interactive Mini Map.
 
 import { flattenNodes } from './definitionParser.js';
-import { FALLBACK_ICON_SVG } from './connectorRegistry.js';
+import { FALLBACK_ICON_SVG, CUSTOM_CONNECTOR_SVG } from './connectorRegistry.js';
 
 const RUN_AFTER_STATUS_ORDER = ['Succeeded', 'TimedOut', 'Skipped', 'Failed'];
 
@@ -482,9 +482,25 @@ const createDiagramRenderer = (eContainer, oInitialOptions = {}) => {
     });
   };
 
+  const expandAncestorContainers = (sNodeId) => {
+    let oCurrent = oNodeIndex.get(sNodeId);
+    while (oCurrent && oCurrent.parentId) {
+      oState.collapsedContainers.delete(oCurrent.parentId);
+      oCurrent = oNodeIndex.get(oCurrent.parentId);
+    }
+  };
+
   const handleNodeClick = (oNode) => {
     if (oState.mode === 'agent') {
-      if (oState.expandedInlineIds.has(oNode.id)) {
+      if (oNode.isContainer) {
+        if (oState.collapsedContainers.has(oNode.id)) {
+          oState.collapsedContainers.delete(oNode.id);
+          oState.expandedInlineIds.add(oNode.id);
+        } else {
+          oState.collapsedContainers.add(oNode.id);
+          oState.expandedInlineIds.delete(oNode.id);
+        }
+      } else if (oState.expandedInlineIds.has(oNode.id)) {
         oState.expandedInlineIds.delete(oNode.id);
       } else {
         oState.expandedInlineIds.add(oNode.id);
@@ -509,6 +525,9 @@ const createDiagramRenderer = (eContainer, oInitialOptions = {}) => {
       oState.collapsedContainers.delete(sNodeId);
     } else {
       oState.collapsedContainers.add(sNodeId);
+      if (oState.mode === 'agent') {
+        oState.expandedInlineIds.delete(sNodeId);
+      }
     }
     render();
   };
@@ -518,7 +537,12 @@ const createDiagramRenderer = (eContainer, oInitialOptions = {}) => {
     if (bAnyCollapsed) {
       oState.collapsedContainers.clear();
     } else if (aContainerIds.length > 0) {
-      aContainerIds.forEach((sId) => oState.collapsedContainers.add(sId));
+      aContainerIds.forEach((sId) => {
+        oState.collapsedContainers.add(sId);
+        if (oState.mode === 'agent') {
+          oState.expandedInlineIds.delete(sId);
+        }
+      });
     }
     render();
   };
@@ -542,15 +566,16 @@ const createDiagramRenderer = (eContainer, oInitialOptions = {}) => {
   };
 
   const createIconElement = (oConnector) => {
+    const sFallbackSrc = (oConnector && oConnector.isCustom) ? CUSTOM_CONNECTOR_SVG : FALLBACK_ICON_SVG;
     const eImg = createElement('img', {
       className: 'fd-node-icon',
-      src: (oConnector && oConnector.iconUri) || FALLBACK_ICON_SVG,
+      src: (oConnector && oConnector.iconUri) || sFallbackSrc,
       alt: (oConnector && oConnector.displayName) || 'Connector icon',
       loading: 'lazy'
     });
     eImg.addEventListener('error', () => {
-      if (eImg.src !== FALLBACK_ICON_SVG) {
-        eImg.src = FALLBACK_ICON_SVG;
+      if (eImg.src !== sFallbackSrc) {
+        eImg.src = sFallbackSrc;
       }
     });
     return createElement('div', { className: 'fd-node-icon-wrap' }, [eImg]);
@@ -585,6 +610,7 @@ const createDiagramRenderer = (eContainer, oInitialOptions = {}) => {
   const renderNodeCard = (oNode, oCardOpts = {}) => {
     const bIsSelected = oState.selectedNodeId === oNode.id;
     const bIsInlineExpanded = oState.mode === 'agent' && (oState.expandedInlineIds.has(oNode.id) || Boolean(oCardOpts.forceInline));
+    const bCardExpanded = oCardOpts.isExpanded !== undefined ? Boolean(oCardOpts.isExpanded) : bIsInlineExpanded;
 
     const aHeaderChildren = [
       createIconElement(oNode.connector),
@@ -606,13 +632,13 @@ const createDiagramRenderer = (eContainer, oInitialOptions = {}) => {
     const eHeaderBtn = createElement('button', {
       type: 'button',
       className: 'fd-node-header',
-      'aria-expanded': oState.mode === 'agent' ? String(bIsInlineExpanded) : String(bIsSelected),
+      'aria-expanded': oState.mode === 'agent' ? String(bCardExpanded) : String(bIsSelected),
       dataset: { nodeTrigger: oNode.id },
       onClick: () => handleNodeClick(oNode)
     }, aHeaderChildren);
 
     const aCardChildren = [eHeaderBtn];
-    if (bIsInlineExpanded) {
+    if (bIsInlineExpanded && bCardExpanded) {
       aCardChildren.push(renderInlineBody(oNode));
     }
 
@@ -622,7 +648,7 @@ const createDiagramRenderer = (eContainer, oInitialOptions = {}) => {
       dataset: {
         nodeId: oNode.id,
         nodeType: oNode.type,
-        expanded: String(bIsInlineExpanded)
+        expanded: String(bCardExpanded)
       }
     }, aCardChildren);
   };
@@ -787,7 +813,8 @@ const createDiagramRenderer = (eContainer, oInitialOptions = {}) => {
         aChildren.push(renderActionSequence(oBody.actions, true));
         aChildren.push(renderConnectorLine(null));
       }
-      aChildren.push(renderNodeCard(oNode));
+      const sUntilSub = bIsCollapsed ? `${iChildCount} Action${iChildCount === 1 ? '' : 's'}` : null;
+      aChildren.push(renderNodeCard(oNode, { subtitle: sUntilSub, isExpanded: !bIsCollapsed }));
       return createElement('div', {
         className: 'fd-agent-container',
         dataset: { containerId: oNode.id, containerType: 'Until', collapsed: String(bIsCollapsed) }
@@ -795,7 +822,7 @@ const createDiagramRenderer = (eContainer, oInitialOptions = {}) => {
     }
 
     const sSub = bIsCollapsed ? `${iChildCount} Action${iChildCount === 1 ? '' : 's'}` : null;
-    const aBoxChildren = [renderNodeCard(oNode, { subtitle: sSub })];
+    const aBoxChildren = [renderNodeCard(oNode, { subtitle: sSub, isExpanded: !bIsCollapsed })];
 
     if (!bIsCollapsed) {
       if (oNode.type === 'If' || oNode.type === 'Switch') {
@@ -1121,19 +1148,25 @@ const createDiagramRenderer = (eContainer, oInitialOptions = {}) => {
           })
         ]),
         oState.mode === 'agent'
-          ? createElement('button', {
-            type: 'button',
-            className: 'fd-btn',
-            onClick: () => {
-              if (oState.expandedInlineIds.size > 0) {
-                oState.expandedInlineIds.clear();
-              } else {
-                oNodeIndex.forEach((oNode) => oState.expandedInlineIds.add(oNode.id));
-              }
-              render();
-            },
-            textContent: oState.expandedInlineIds.size > 0 ? 'Collapse Cards' : 'Expand Cards'
-          })
+          ? (() => {
+            const bHasExpanded = oState.expandedInlineIds.size > 0 || (aContainerIds.length > 0 && oState.collapsedContainers.size < aContainerIds.length);
+            return createElement('button', {
+              type: 'button',
+              className: 'fd-btn',
+              dataset: { toolbarAction: 'toggle-agent-cards' },
+              onClick: () => {
+                if (bHasExpanded) {
+                  oState.expandedInlineIds.clear();
+                  aContainerIds.forEach((sId) => oState.collapsedContainers.add(sId));
+                } else {
+                  oState.collapsedContainers.clear();
+                  oNodeIndex.forEach((oNode) => oState.expandedInlineIds.add(oNode.id));
+                }
+                render();
+              },
+              textContent: bHasExpanded ? 'Collapse Cards' : 'Expand Cards'
+            });
+          })()
           : null
       ])
     ]);
@@ -1226,6 +1259,8 @@ const createDiagramRenderer = (eContainer, oInitialOptions = {}) => {
       oState.mode = sNormalized;
       if (sNormalized === 'agent' && oState.selectedNodeId) {
         oState.expandedInlineIds.add(oState.selectedNodeId);
+        oState.collapsedContainers.delete(oState.selectedNodeId);
+        expandAncestorContainers(oState.selectedNodeId);
       }
       if (oState.onModeChange) {
         oState.onModeChange(sNormalized);
@@ -1256,6 +1291,8 @@ const createDiagramRenderer = (eContainer, oInitialOptions = {}) => {
       oState.selectedNodeId = sNodeId;
       if (oState.mode === 'agent') {
         oState.expandedInlineIds.add(sNodeId);
+        oState.collapsedContainers.delete(sNodeId);
+        expandAncestorContainers(sNodeId);
       }
     }
     render();

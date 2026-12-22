@@ -7,10 +7,12 @@ const FALLBACK_ICON_SVG = 'data:image/svg+xml;base64,' + (
     : Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#0066FF"/><path d="M10 11h12v2H10zm0 4h12v2H10zm0 4h8v2h-8z" fill="#FFFFFF"/></svg>').toString('base64')
 );
 
+const CUSTOM_CONNECTOR_RAW_SVG = '<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="4" fill="#00C853"/><g fill="none" stroke="#FFFFFF" stroke-width="1.7" stroke-linecap="round" stroke-linejoin="round"><path d="M16.4 23.2A8.5 8.5 0 1 1 23.2 15.2"/><path d="M15.4 23.3C12.8 21.4 11.4 18.4 11.4 15.1c0-3.5 1.5-6.6 3.9-8.4"/><path d="M15.3 6.7c2.1 1.5 3.5 4.2 3.8 7.3"/><path d="M7.4 12.4h15.2"/><path d="M7.4 17.8h8.9"/><circle cx="21.5" cy="18.6" r="2.8"/><path d="M16.8 26.2c.5-2.6 2.3-4.2 4.7-4.2s4.2 1.6 4.7 4.2"/></g></svg>';
+
 const CUSTOM_CONNECTOR_SVG = 'data:image/svg+xml;base64,' + (
   typeof btoa === 'function'
-    ? btoa('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#0078D4"/><path d="M16 7l7 4v10l-7 4-7-4V11l7-4zm0 2.3L11 12.1v7.8l5 2.8 5-2.8v-7.8L16 9.3z" fill="#FFFFFF"/></svg>')
-    : Buffer.from('<svg xmlns="http://www.w3.org/2000/svg" viewBox="0 0 32 32"><rect width="32" height="32" rx="6" fill="#0078D4"/><path d="M16 7l7 4v10l-7 4-7-4V11l7-4zm0 2.3L11 12.1v7.8l5 2.8 5-2.8v-7.8L16 9.3z" fill="#FFFFFF"/></svg>').toString('base64')
+    ? btoa(CUSTOM_CONNECTOR_RAW_SVG)
+    : Buffer.from(CUSTOM_CONNECTOR_RAW_SVG).toString('base64')
 );
 
 // Official Microsoft Power Automate v3 / Logic Apps action header & accent colours
@@ -192,7 +194,7 @@ const createConnectorRegistry = (oInitialSources = {}) => {
       displayName: oConfig.displayName || sIdOrApiId,
       iconUri: oConfig.iconUri || CUSTOM_CONNECTOR_SVG,
       tier: oConfig.tier || 'Custom',
-      accentColor: oConfig.accentColor || '#0078D4',
+      accentColor: oConfig.accentColor || '#00C853',
       description: oConfig.description || 'Custom Connector',
       isCustom: true
     };
@@ -312,7 +314,7 @@ const createConnectorRegistry = (oInitialSources = {}) => {
         displayName: oLookup.connectorName || sCleanName.replace(/[_-]+/g, ' ').replace(/\b\w/g, (sCh) => sCh.toUpperCase()) || 'Custom Connector',
         iconUri: CUSTOM_CONNECTOR_SVG,
         tier: 'Custom',
-        accentColor: '#0078D4',
+        accentColor: '#00C853',
         isCustom: true,
         isUnregisteredCustom: true
       };
@@ -333,7 +335,7 @@ const createConnectorRegistry = (oInitialSources = {}) => {
 
     const sResolvedAccent = oFound.accentColor
       || STANDARD_ACTION_ACCENTS[oLookup.type]
-      || (oFound.isCustom ? '#0078D4' : '#0066FF');
+      || (oFound.isCustom ? '#00C853' : '#0066FF');
 
     const oResult = {
       ...oFound,
