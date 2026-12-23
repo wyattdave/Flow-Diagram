@@ -9,6 +9,22 @@ description: Use when the user wants to render, visualize, inspect, or convert M
 
 ## Installation
 
+### Option A — Direct `<script src>` (No Build Step)
+
+```html
+<script src="https://cdn.jsdelivr.net/gh/wyattdave/Flow-Diagram@main/dist/flow-diagram.js"></script>
+<div id="flow-diagram"></div>
+<script>
+  renderFlowDiagram(oJsonOrMermaid, {
+    mode: 'power-automate', // 'power-automate' (or 'v3') | 'agent'
+    disablePopup: false,    // true deactivates built-in side panel (still fires onNodeSelect + flowdiagram:nodeselect)
+    frame: true             // false removes border, toolbar, dock & minimap
+  });
+</script>
+```
+
+### Option B — npm Install
+
 ```bash
 npm install @wyattdave/flow-diagram
 ```
@@ -135,6 +151,8 @@ When a user asks an agent to "visualize this flow" or "generate an HTML diagram 
 
 | Export | Environment | Purpose |
 | --- | --- | --- |
+| `renderFlowDiagram(vJsonOrMermaid, oOptions)` | Browser | One-call mount into `#flow-diagram` with `mode`, `disablePopup`, `frame`, `onNodeSelect`. |
+| `unzipSolutionFlows(vZipInput)` | Browser / Node | Unzips a `solution.zip` (File/Blob/ArrayBuffer) and returns an array of flow objects. |
 | `createFlowDiagram(oOptions)` | Browser / Node | Creates an interactive diagram controller with bundled connectors. |
 | `extractFlowsFromSolutionZip(oArrayBuffer)` | Browser / Node | Extracts all Power Automate flows from a `solution.zip`. |
 | `parseDefinition(vJson, oRegistry, oOptions)` | Browser / Node | Parses a `definition.json` into a normalized `FlowModel`. |

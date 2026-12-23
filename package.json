@@ -8,21 +8,24 @@
     ".": "./src/flowDiagram.js",
     "./styles.css": "./src/flowDiagram.css",
     "./connectors": "./src/connectorsData.js",
-    "./skill.md": "./skill.md"
+    "./skill.md": "./skill.md",
+    "./bundle": "./dist/flow-diagram.js"
   },
   "files": [
     "src/",
     "skill.md",
     "README.md",
     "LICENSE",
-    "docs/"
+    "docs/",
+    "dist/"
   ],
   "sideEffects": [
     "src/flowDiagram.css"
   ],
   "scripts": {
     "test": "node tests/unit.test.mjs && node tests/dom.test.mjs",
-    "prepublishOnly": "npm test"
+    "prepublishOnly": "npm run build && npm test",
+    "build": "node scripts/build-bundle.mjs"
   },
   "keywords": [
     "power-automate",
@@ -49,5 +52,9 @@
   },
   "engines": {
     "node": ">=18.0.0"
+  },
+  "repository": {
+    "type": "git",
+    "url": "https://github.com/wyattdave/Flow-Diagram.git"
   }
 }

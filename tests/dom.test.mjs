@@ -57,6 +57,10 @@ class MiniElement {
     if (!this.listeners[sEvt]) this.listeners[sEvt] = [];
     this.listeners[sEvt].push(fnHandler);
   }
+  dispatchEvent(oEvt) {
+    (this.listeners[oEvt.type] || []).forEach((fnH) => fnH(oEvt));
+    return true;
+  }
   click() {
     (this.listeners.click || []).forEach((fnH) => fnH({ stopPropagation: () => {} }));
   }
@@ -69,11 +73,24 @@ class MiniElement {
   }
 }
 
+const oElementRegistry = new Map();
+const eFakeHead = new MiniElement("head");
 globalThis.document = {
+  head: eFakeHead,
   createElement: (sTag) => new MiniElement(sTag),
   createTextNode: (sText) => ({ textContent: String(sText) }),
-  querySelector: () => null
+  getElementById: (sId) => oElementRegistry.get("#" + sId) || null,
+  querySelector: (sSel) => oElementRegistry.get(sSel) || null
 };
+if (typeof globalThis.CustomEvent === "undefined") {
+  globalThis.CustomEvent = class CustomEvent {
+    constructor(sType, oInit = {}) {
+      this.type = sType;
+      this.bubbles = Boolean(oInit.bubbles);
+      this.detail = oInit.detail;
+    }
+  };
+}
 
 const sConnectorsSource = fs.readFileSync('connectors.js', 'utf8');
 const oVmCtx = {};
@@ -242,5 +259,119 @@ assert.equal(eMount.findAll((eN) => eN.dataset.nodeId === 'Compose_Default_Summa
 eMount.findAll((eN) => eN.dataset.nodeTrigger === 'Route_by_Priority')[0].click();
 assert.equal(eMount.findAll((eN) => eN.dataset.containerId === 'Route_by_Priority')[0].dataset.collapsed, 'false');
 assert.equal(eMount.findAll((eN) => eN.dataset.nodeId === 'Create_Urgent_Dataverse_Row').length, 1);
+
+
+// 7. Verify disablePopup: true (showSidePanel: false) disables v3 side panel while exposing callback + CustomEvent
+const { renderFlowDiagram, unzipSolutionFlows, createStoredZip } = await import("../src/flowDiagram.js");
+const eSimpleDiv = new MiniElement("div");
+oElementRegistry.set("#flow-diagram", eSimpleDiv);
+
+const aCallbackEvents = [];
+const aCustomEvents = [];
+eSimpleDiv.addEventListener("flowdiagram:nodeselect", (oEvt) => {
+  aCustomEvents.push(oEvt.detail);
+});
+
+const oSimpleDiagram = renderFlowDiagram(oSharePointApprovalFlow, {
+  mode: "power-automate",
+  disablePopup: true,
+  frame: false,
+  onNodeSelect: (oNode) => aCallbackEvents.push(oNode)
+});
+
+// Verify frameless mode removes toolbar, dock, zoom badge, minimap and adds fd-frameless class
+assert.equal(eSimpleDiv.findAll((eN) => eN.className.includes("fd-frameless")).length, 1, "frame: false should add fd-frameless class");
+assert.equal(eSimpleDiv.findAll((eN) => eN.className === "fd-toolbar").length, 0, "frame: false should omit toolbar");
+assert.equal(eSimpleDiv.findAll((eN) => eN.className === "fd-canvas-dock").length, 0, "frame: false should omit canvas dock");
+assert.equal(eSimpleDiv.findAll((eN) => eN.className === "fd-zoom-badge").length, 0, "frame: false should omit zoom badge");
+
+// Click a step -> NO side panel opens, but onNodeSelect and flowdiagram:nodeselect BOTH fire!
+const aSimpleErp = eSimpleDiv.findAll((eN) => eN.dataset.nodeTrigger === "Sync_to_Custom_AutoReview_ERP");
+assert.equal(aSimpleErp.length, 1);
+aSimpleErp[0].click();
+
+assert.equal(eSimpleDiv.findAll((eN) => eN.className === "fd-side-panel").length, 0, "disablePopup: true must prevent v3 side panel from opening");
+assert.equal(aCallbackEvents.length, 1, "onNodeSelect must still fire when side panel is disabled");
+assert.equal(aCallbackEvents[0].id, "Sync_to_Custom_AutoReview_ERP");
+assert.equal(aCustomEvents.length, 1, "flowdiagram:nodeselect CustomEvent must fire on container");
+assert.equal(aCustomEvents[0].node.id, "Sync_to_Custom_AutoReview_ERP");
+assert.equal(aCustomEvents[0].showSidePanel, false);
+
+// 8. Verify renderFlowDiagram auto-detects Mermaid string input
+const eMermaidDiv = new MiniElement("div");
+const oMermaidDiagram = renderFlowDiagram("flowchart TD\n  A[When SharePoint item created] --> B[Send Outlook email]", {
+  container: eMermaidDiv,
+  mode: "agent",
+  disablePopup: true,
+  frame: false
+});
+assert.equal(oMermaidDiagram.getModel().sourceFormat, "mermaid-plain");
+assert.equal(oMermaidDiagram.getState().mode, "agent");
+assert.equal(oMermaidDiagram.getState().showSidePanel, false);
+assert.equal(oMermaidDiagram.getState().showFrame, false);
+
+// 9. Verify unzipSolutionFlows returns a flat array of flows ready for renderFlowDiagram
+const oSampleZipBuf = createStoredZip([
+  { name: "solution.xml", content: "<ImportExportXml><SolutionManifest><LocalizedNames><LocalizedName description=\"Corp Solution\" /></LocalizedNames><Version>1.2.0.0</Version></SolutionManifest></ImportExportXml>" },
+  { name: "Workflows/FlowA.json", content: JSON.stringify(oSharePointApprovalFlow) },
+  { name: "Workflows/FlowB.json", content: JSON.stringify(oAgentTriageSwitchFlow) }
+]);
+const aUnzipped = await unzipSolutionFlows(oSampleZipBuf);
+assert.ok(Array.isArray(aUnzipped), "unzipSolutionFlows must return an Array");
+assert.equal(aUnzipped.length, 2);
+assert.equal(aUnzipped[0].solutionName, "Corp Solution");
+assert.ok(aUnzipped[0].definition);
+
+// 10. Verify standalone dist/flow-diagram.js bundle executes cleanly in browser-like global scope
+const sBundleSrc = fs.readFileSync("dist/flow-diagram.js", "utf8");
+const eBundleTarget = new MiniElement("div");
+const eBundleHead = new MiniElement("head");
+const oBundleRegistry = new Map([["#flow-diagram", eBundleTarget]]);
+const oBundleCtx = {
+  console,
+  btoa,
+  atob,
+  Uint8Array,
+  DataView,
+  ArrayBuffer,
+  TextDecoder,
+  TextEncoder,
+  Map,
+  Set,
+  Promise,
+  JSON,
+  Math,
+  Date,
+  RegExp,
+  Error,
+  CustomEvent: globalThis.CustomEvent,
+  document: {
+    head: eBundleHead,
+    createElement: (sT) => new MiniElement(sT),
+    createTextNode: (sT) => ({ textContent: String(sT) }),
+    getElementById: (sId) => (sId === "wyattdave-flow-diagram-styles" ? eBundleHead.children[0] || null : oBundleRegistry.get("#" + sId) || null),
+    querySelector: (sSel) => oBundleRegistry.get(sSel) || null
+  }
+};
+oBundleCtx.globalThis = oBundleCtx;
+oBundleCtx.window = oBundleCtx;
+vm.runInNewContext(sBundleSrc, oBundleCtx);
+
+assert.equal(typeof oBundleCtx.renderFlowDiagram, "function", "Bundle must expose global renderFlowDiagram");
+assert.equal(typeof oBundleCtx.unzipSolutionFlows, "function", "Bundle must expose global unzipSolutionFlows");
+assert.equal(typeof oBundleCtx.FlowDiagram.render, "function", "Bundle must expose FlowDiagram.render");
+assert.equal(eBundleHead.children.length, 1, "Bundle must auto-inject FlowDiagram CSS <style> into document.head");
+assert.ok(eBundleHead.children[0].textContent.includes(".fd-root"), "Injected CSS must contain .fd-root rules");
+
+const oBundledInstance = oBundleCtx.renderFlowDiagram(oSharePointApprovalFlow, {
+  mode: "power-automate",
+  disablePopup: true,
+  frame: false
+});
+assert.equal(eBundleTarget.findAll((eN) => eN.dataset.nodeId === "Sync_to_Custom_AutoReview_ERP").length, 1, "Bundled renderFlowDiagram should render into #flow-diagram automatically");
+assert.equal(oBundledInstance.getState().showFrame, false);
+assert.equal(oBundledInstance.getState().showSidePanel, false);
+
+console.log("PASS: All new API, disablePopup, frameless, unzipSolutionFlows, and standalone dist/flow-diagram.js bundle tests");
 
 console.log('PASS: All DOM integration tests (expression tokenizer, v3 containers, Agent Builder inline UI, run-after dots, dock commands & mini map)');

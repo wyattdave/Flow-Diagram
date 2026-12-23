@@ -14,16 +14,17 @@
 <body>
   <header class="site-header">
     <div class="header-inner">
-      <a href="#top" class="brand-lockup">
+      <a href="#workbench" class="brand-lockup" data-view-link="workbench">
         <img class="brand-logo" src="./demo/power-devbox.png" alt="Power DevBox" />
         <span>FlowDiagram<span class="logo-accent">.</span></span>
       </a>
       <nav class="nav-links" aria-label="Primary navigation">
-        <a href="#demo" class="active">Workbench</a>
-        <a href="#features">Features</a>
-        <a href="#quickstart">Library API</a>
+        <a href="#workbench" class="active" data-view-link="workbench">Workbench</a>
+        <a href="#docs" data-view-link="docs">Docs</a>
+        <a href="#example" data-view-link="example">Example</a>
       </nav>
       <div class="header-controls">
+        <a href="https://github.com/wyattdave/Flow-Diagram" target="_blank" rel="noopener noreferrer" class="btn btn-sm">GitHub</a>
         <button type="button" class="btn btn-sm" id="btnToggleTheme" title="Toggle light/dark mode">
           <span id="themeLabel">Dark Mode</span>
         </button>
@@ -32,244 +33,712 @@
   </header>
 
   <main id="top">
-    <section class="hero">
-      <div class="hero-content">
-        <div>
-          <h1>Flow Diagrams<span>Power Automate</span></h1>
-          <p class="hero-lead">
-            A Mermaid-style diagram generator purpose-built for Power Automate. Load a <code>definition.json</code>,
-            drop in a Dataverse <code>solution.zip</code>, or round-trip with Mermaid — rendered in authentic
-            <strong>Power Automate v3 (left side panel)</strong> or <strong>Agent Builder (inline)</strong> UI.
-          </p>
-        </div>
-        <div class="hero-visual" aria-hidden="true">
-          <div class="grid-pattern">
-            <div class="grid-cell accent"></div>
-            <div class="grid-cell"></div>
-            <div class="grid-cell dark"></div>
-            <div class="grid-cell"></div>
-            <div class="grid-cell"></div>
-            <div class="grid-cell accent"></div>
-            <div class="grid-cell"></div>
-            <div class="grid-cell"></div>
-            <div class="grid-cell dark"></div>
-            <div class="grid-cell"></div>
-            <div class="grid-cell accent"></div>
-            <div class="grid-cell"></div>
+    <!-- ====================================================================
+         VIEW 1: WORKBENCH (Home / Live Demo)
+         ==================================================================== -->
+    <div class="site-view active" id="view-workbench" data-site-view="workbench">
+      <section class="hero">
+        <div class="hero-content">
+          <div>
+            <h1>Flow Diagrams<span>Power Automate</span></h1>
+            <p class="hero-lead">
+              A Mermaid-style diagram generator purpose-built for Power Automate. Load a <code>definition.json</code>,
+              drop in a Dataverse <code>solution.zip</code>, or round-trip with Mermaid — rendered in authentic
+              <strong>Power Automate v3 (left side panel)</strong> or <strong>Agent Builder (inline)</strong> UI.
+            </p>
+            <div class="button-row hero-cta-row">
+              <a href="#docs" class="btn btn-primary btn-sm" data-view-link="docs">Read the Docs</a>
+              <a href="#example" class="btn btn-sm" data-view-link="example">Corporate Doc Example</a>
+            </div>
+          </div>
+          <div class="hero-visual" aria-hidden="true">
+            <div class="grid-pattern">
+              <div class="grid-cell accent"></div>
+              <div class="grid-cell"></div>
+              <div class="grid-cell dark"></div>
+              <div class="grid-cell"></div>
+              <div class="grid-cell"></div>
+              <div class="grid-cell accent"></div>
+              <div class="grid-cell"></div>
+              <div class="grid-cell"></div>
+              <div class="grid-cell dark"></div>
+              <div class="grid-cell"></div>
+              <div class="grid-cell accent"></div>
+              <div class="grid-cell"></div>
+            </div>
           </div>
         </div>
-      </div>
-    </section>
+      </section>
 
-    <section class="section section-workbench" id="demo">
-      <div class="section-header">
-        <div>
-          <span class="section-label">01 / Live Demo</span>
-          <h2 class="section-title">Interactive FlowDiagram Workbench</h2>
-          <p class="section-subtitle">
-            Click any step: <strong>v3 mode</strong> opens the Power Automate read-only inspector on the left; <strong>Agent Builder mode</strong> expands parameters inline.
-          </p>
-        </div>
-        <div class="button-row">
-          <button type="button" class="btn btn-sm" id="btnLoadSampleApproval">Sample: Approval + Custom ERP</button>
-          <button type="button" class="btn btn-sm" id="btnLoadSampleAgent">Sample: Agent Switch</button>
-          <button type="button" class="btn btn-sm" id="btnLoadSamplePlainMermaid">Sample: Plain Mermaid</button>
-        </div>
-      </div>
-
-      <div class="status-toast" id="statusToast" role="status" aria-live="polite">
-        <span id="statusToastMessage"></span>
-        <button type="button" class="btn btn-sm" id="btnDismissToast">Dismiss</button>
-      </div>
-
-      <div class="workbench">
-        <div class="control-panel">
-          <div class="panel-tabs" role="tablist" aria-label="Workbench inputs">
-            <button type="button" class="panel-tab-btn" role="tab" aria-selected="true" data-tab="solution">Solution</button>
-            <button type="button" class="panel-tab-btn" role="tab" aria-selected="false" data-tab="json">JSON</button>
-            <button type="button" class="panel-tab-btn" role="tab" aria-selected="false" data-tab="mermaid">Mermaid</button>
-            <button type="button" class="panel-tab-btn" role="tab" aria-selected="false" data-tab="custom">Custom</button>
+      <section class="section section-workbench" id="demo">
+        <div class="section-header">
+          <div>
+            <span class="section-label">01 / Live Demo</span>
+            <h2 class="section-title">Interactive FlowDiagram Workbench</h2>
+            <p class="section-subtitle">
+              Click any step: <strong>v3 mode</strong> opens the Power Automate read-only inspector on the left (or deactivate it to hook your own popup event); <strong>Agent Builder mode</strong> expands parameters inline.
+            </p>
           </div>
+          <div class="button-row">
+            <label class="checkbox-pill" title="Deactivate the built-in side panel / inline popup while still receiving flowdiagram:nodeselect events">
+              <input type="checkbox" id="chkDisablePopup" />
+              <span>Deactivate Side Panel</span>
+            </label>
+            <button type="button" class="btn btn-sm" id="btnLoadSampleApproval">Sample: Approval + Custom ERP</button>
+            <button type="button" class="btn btn-sm" id="btnLoadSampleAgent">Sample: Agent Switch</button>
+            <button type="button" class="btn btn-sm" id="btnLoadSamplePlainMermaid">Sample: Plain Mermaid</button>
+          </div>
+        </div>
 
-          <!-- TAB 1: Solution ZIP / File Upload -->
-          <div class="panel-pane active" data-pane="solution">
-            <div class="dropzone" id="solutionDropzone" tabindex="0" role="button" aria-label="Upload solution.zip or definition.json">
-              <div class="dropzone-title">Drop solution.zip or definition.json</div>
-              <div class="dropzone-hint">or click to browse — unpacked 100% in your browser</div>
-              <input type="file" id="fileSolutionInput" accept=".zip,.json" hidden />
+        <div class="status-toast" id="statusToast" role="status" aria-live="polite">
+          <span id="statusToastMessage"></span>
+          <button type="button" class="btn btn-sm" id="btnDismissToast">Dismiss</button>
+        </div>
+
+        <div class="workbench">
+          <div class="control-panel">
+            <div class="panel-tabs" role="tablist" aria-label="Workbench inputs">
+              <button type="button" class="panel-tab-btn" role="tab" aria-selected="true" data-tab="solution">Solution</button>
+              <button type="button" class="panel-tab-btn" role="tab" aria-selected="false" data-tab="json">JSON</button>
+              <button type="button" class="panel-tab-btn" role="tab" aria-selected="false" data-tab="mermaid">Mermaid</button>
+              <button type="button" class="panel-tab-btn" role="tab" aria-selected="false" data-tab="custom">Custom</button>
             </div>
 
-            <div class="button-row">
-              <button type="button" class="btn btn-sm btn-primary" id="btnGenerateSampleZip">Load Demo .zip</button>
-              <button type="button" class="btn btn-sm" id="btnDownloadSampleZip">Download Demo .zip</button>
+            <!-- TAB 1: Solution ZIP / File Upload -->
+            <div class="panel-pane active" data-pane="solution">
+              <div class="dropzone" id="solutionDropzone" tabindex="0" role="button" aria-label="Upload solution.zip or definition.json">
+                <div class="dropzone-title">Drop solution.zip or definition.json</div>
+                <div class="dropzone-hint">or click to browse — unpacked 100% in your browser</div>
+                <input type="file" id="fileSolutionInput" accept=".zip,.json" hidden />
+              </div>
+
+              <div class="button-row">
+                <button type="button" class="btn btn-sm btn-primary" id="btnGenerateSampleZip">Load Demo .zip</button>
+                <button type="button" class="btn btn-sm" id="btnDownloadSampleZip">Download Demo .zip</button>
+              </div>
+
+              <div class="form-group">
+                <label id="solutionFlowListLabel">Solution Flows</label>
+                <div class="flow-list" id="solutionFlowList">
+                  <div class="dropzone-hint">Upload a <code>solution.zip</code> or click <strong>Load Demo .zip</strong> to list flows and load any flow into the canvas.</div>
+                </div>
+              </div>
             </div>
 
-            <div class="form-group">
-              <label id="solutionFlowListLabel">Solution Flows</label>
-              <div class="flow-list" id="solutionFlowList">
-                <div class="dropzone-hint">Upload a <code>solution.zip</code> or click <strong>Load Demo .zip</strong> to list flows and load any flow into the canvas.</div>
+            <!-- TAB 2: definition.json Editor -->
+            <div class="panel-pane" data-pane="json">
+              <div class="form-group" style="flex: 1; display: flex;">
+                <label for="txtDefinitionJson">Power Automate definition.json</label>
+                <textarea id="txtDefinitionJson" class="code-editor" spellcheck="false"></textarea>
+              </div>
+              <div class="button-row">
+                <button type="button" class="btn btn-primary btn-sm" id="btnRenderJson">Render JSON</button>
+                <button type="button" class="btn btn-sm" id="btnSyncJsonFromModel">Export JSON</button>
+                <button type="button" class="btn btn-sm" id="btnCopyJson">Copy</button>
+              </div>
+            </div>
+
+            <!-- TAB 3: Mermaid Bidirectional Bridge -->
+            <div class="panel-pane" data-pane="mermaid">
+              <div class="form-group" style="flex: 1; display: flex;">
+                <label for="txtMermaidCode">Mermaid Flowchart Code</label>
+                <textarea id="txtMermaidCode" class="code-editor" spellcheck="false"></textarea>
+              </div>
+              <label class="checkbox-row">
+                <input type="checkbox" id="chkIncludeMeta" checked />
+                <span>Embed <code>%% pa-meta:</code> comments (ignored by Mermaid, enables near-lossless re-import)</span>
+              </label>
+              <div class="button-row">
+                <button type="button" class="btn btn-primary btn-sm" id="btnImportMermaid">Import Mermaid</button>
+                <button type="button" class="btn btn-sm" id="btnExportMermaid">Export Mermaid</button>
+                <button type="button" class="btn btn-sm" id="btnCopyMermaid">Copy</button>
+              </div>
+            </div>
+
+            <!-- TAB 4: Custom Connectors -->
+            <div class="panel-pane" data-pane="custom">
+              <div class="dropzone-hint">
+                Register a custom icon &amp; display name for any custom connector API ID (try <code>shared_autoreview</code> from the default sample flow).
+              </div>
+              <div class="form-group">
+                <label for="txtCustomId">Connector API ID / Logical Name</label>
+                <input type="text" id="txtCustomId" class="form-input" placeholder="e.g. shared_autoreview" value="shared_autoreview" />
+              </div>
+              <div class="form-group">
+                <label for="txtCustomName">Display Name</label>
+                <input type="text" id="txtCustomName" class="form-input" placeholder="e.g. AutoReview ERP" value="AutoReview ERP" />
+              </div>
+              <div class="form-group">
+                <label for="txtCustomIconUrl">Custom Icon URL or Data URI</label>
+                <input type="text" id="txtCustomIconUrl" class="form-input" placeholder="https://... or upload image below" />
+              </div>
+              <div class="form-group">
+                <label for="fileCustomIcon">Or Upload Icon Image (PNG / SVG)</label>
+                <input type="file" id="fileCustomIcon" accept="image/*" class="form-input" />
+              </div>
+              <div class="button-row">
+                <button type="button" class="btn btn-primary btn-sm" id="btnSaveCustomConnector">Register &amp; Apply</button>
+                <button type="button" class="btn btn-sm" id="btnPresetCustomIcon">Sample SVG Icon</button>
+              </div>
+              <div class="form-group">
+                <label>Registered Custom Connectors</label>
+                <div class="flow-list" id="customConnectorList"></div>
               </div>
             </div>
           </div>
 
-          <!-- TAB 2: definition.json Editor -->
-          <div class="panel-pane" data-pane="json">
-            <div class="form-group" style="flex: 1; display: flex;">
-              <label for="txtDefinitionJson">Power Automate definition.json</label>
-              <textarea id="txtDefinitionJson" class="code-editor" spellcheck="false"></textarea>
-            </div>
-            <div class="button-row">
-              <button type="button" class="btn btn-primary btn-sm" id="btnRenderJson">Render JSON</button>
-              <button type="button" class="btn btn-sm" id="btnSyncJsonFromModel">Export JSON</button>
-              <button type="button" class="btn btn-sm" id="btnCopyJson">Copy</button>
-            </div>
-          </div>
+          <div class="diagram-stage" id="diagramMount"></div>
+        </div>
+      </section>
 
-          <!-- TAB 3: Mermaid Bidirectional Bridge -->
-          <div class="panel-pane" data-pane="mermaid">
-            <div class="form-group" style="flex: 1; display: flex;">
-              <label for="txtMermaidCode">Mermaid Flowchart Code</label>
-              <textarea id="txtMermaidCode" class="code-editor" spellcheck="false"></textarea>
-            </div>
-            <label class="checkbox-row">
-              <input type="checkbox" id="chkIncludeMeta" checked />
-              <span>Embed <code>%% pa-meta:</code> comments (ignored by Mermaid, enables near-lossless re-import)</span>
-            </label>
-            <div class="button-row">
-              <button type="button" class="btn btn-primary btn-sm" id="btnImportMermaid">Import Mermaid</button>
-              <button type="button" class="btn btn-sm" id="btnExportMermaid">Export Mermaid</button>
-              <button type="button" class="btn btn-sm" id="btnCopyMermaid">Copy</button>
-            </div>
-          </div>
-
-          <!-- TAB 4: Custom Connectors -->
-          <div class="panel-pane" data-pane="custom">
-            <div class="dropzone-hint">
-              Register a custom icon &amp; display name for any custom connector API ID (try <code>shared_autoreview</code> from the default sample flow).
-            </div>
-            <div class="form-group">
-              <label for="txtCustomId">Connector API ID / Logical Name</label>
-              <input type="text" id="txtCustomId" class="form-input" placeholder="e.g. shared_autoreview" value="shared_autoreview" />
-            </div>
-            <div class="form-group">
-              <label for="txtCustomName">Display Name</label>
-              <input type="text" id="txtCustomName" class="form-input" placeholder="e.g. AutoReview ERP" value="AutoReview ERP" />
-            </div>
-            <div class="form-group">
-              <label for="txtCustomIconUrl">Custom Icon URL or Data URI</label>
-              <input type="text" id="txtCustomIconUrl" class="form-input" placeholder="https://... or upload image below" />
-            </div>
-            <div class="form-group">
-              <label for="fileCustomIcon">Or Upload Icon Image (PNG / SVG)</label>
-              <input type="file" id="fileCustomIcon" accept="image/*" class="form-input" />
-            </div>
-            <div class="button-row">
-              <button type="button" class="btn btn-primary btn-sm" id="btnSaveCustomConnector">Register &amp; Apply</button>
-              <button type="button" class="btn btn-sm" id="btnPresetCustomIcon">Sample SVG Icon</button>
-            </div>
-            <div class="form-group">
-              <label>Registered Custom Connectors</label>
-              <div class="flow-list" id="customConnectorList"></div>
-            </div>
+      <section class="section" id="features">
+        <div class="section-header">
+          <div>
+            <span class="section-label">02 / Capabilities</span>
+            <h2 class="section-title">Built for Power Platform Documentation &amp; Reviews</h2>
           </div>
         </div>
-
-        <div class="diagram-stage" id="diagramMount"></div>
-      </div>
-    </section>
-
-    <section class="section" id="features">
-      <div class="section-header">
-        <div>
-          <span class="section-label">02 / Capabilities</span>
-          <h2 class="section-title">Built for Power Platform Documentation &amp; Reviews</h2>
+        <div class="feature-grid">
+          <article class="feature-card">
+            <span class="feature-index">01</span>
+            <h3>Authentic Power Automate v3 &amp; Agent Builder</h3>
+            <p>Styled with Microsoft Fluent UI v9 Power Automate colours. v3 mode opens the read-only inspector on the left with Parameters, Settings, and Code view; Agent Builder expands cards inline.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-index">02</span>
+            <h3>800+ Connector Icons Bundled</h3>
+            <p>Automatically resolves <code>OpenApiConnection</code>, legacy <code>ApiConnection</code>, and built-in control/data actions with connector-authentic brand strip colours — zero extra script tags required.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-index">03</span>
+            <h3>Single &lt;script src&gt; or npm Package</h3>
+            <p>Drop a single CDN <code>&lt;script src&gt;</code> tag and <code>&lt;div id="flow-diagram"&gt;</code> into any HTML page, or install via <code>npm install @wyattdave/flow-diagram</code>. All HTML &amp; CSS is generated automatically.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-index">04</span>
+            <h3>Frameless &amp; Custom Popup Events</h3>
+            <p>Set <code>frame: false</code> for seamless wiki/documentation embeds, and <code>disablePopup: true</code> to turn off the built-in side panel while listening to <code>onNodeSelect</code> or <code>flowdiagram:nodeselect</code>.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-index">05</span>
+            <h3>Standalone solution.zip Unzip</h3>
+            <p>Call <code>unzipSolutionFlows(file)</code> independently to unpack Store and Deflate Dataverse solution exports and receive an array of flow objects ready to render.</p>
+          </article>
+          <article class="feature-card">
+            <span class="feature-index">06</span>
+            <h3>Bidirectional Mermaid Bridge</h3>
+            <p>Exports valid Mermaid <code>flowchart TD</code> diagrams with hidden <code>%% pa-meta:</code> comments for lossless re-import, and infers triggers, branches, and connectors from plain hand-written Mermaid.</p>
+          </article>
         </div>
-      </div>
-      <div class="feature-grid">
-        <article class="feature-card">
-          <span class="feature-index">01</span>
-          <h3>Authentic Power Automate v3 &amp; Agent Builder</h3>
-          <p>Styled with Microsoft Fluent UI v9 Power Automate colours. v3 mode opens the read-only inspector on the left with Parameters, Settings, and Code view; Agent Builder expands cards inline.</p>
-        </article>
-        <article class="feature-card">
-          <span class="feature-index">02</span>
-          <h3>800+ Connector Icons via connectors.js</h3>
-          <p>Automatically resolves <code>OpenApiConnection</code>, legacy <code>ApiConnection</code>, and built-in control/data actions with connector-authentic brand strip colours and cached lookup.</p>
-        </article>
-        <article class="feature-card">
-          <span class="feature-index">03</span>
-          <h3>Bidirectional Mermaid Bridge</h3>
-          <p>Exports valid Mermaid <code>flowchart TD</code> diagrams with hidden <code>%% pa-meta:</code> comments for lossless re-import, and infers triggers, branches, and connectors from plain hand-written Mermaid.</p>
-        </article>
-        <article class="feature-card">
-          <span class="feature-index">04</span>
-          <h3>Custom Connectors &amp; Icons</h3>
-          <p>Register custom connector API IDs with PNG/SVG URLs or uploaded data URIs. Automatically detects unregistered custom APIs inside any uploaded flow.</p>
-        </article>
-        <article class="feature-card">
-          <span class="feature-index">05</span>
-          <h3>Browser-Native solution.zip Reader</h3>
-          <p>Extracts Store and Deflate ZIP archives via <code>DecompressionStream</code>, reads workflow display names from <code>customizations.xml</code>, and lists every flow for one-click loading.</p>
-        </article>
-        <article class="feature-card">
-          <span class="feature-index">06</span>
-          <h3>Light &amp; Dark Mode Persisted</h3>
-          <p>Switches both the Swiss-minimal site chrome and the Power Automate Fluent diagram canvas between light and dark themes, remembered in <code>localStorage</code>.</p>
-        </article>
-      </div>
-    </section>
+      </section>
+    </div>
 
-    <section class="section" id="quickstart">
-      <div class="section-header">
-        <div>
-          <span class="section-label">03 / Developer Guide</span>
-          <h2 class="section-title">Quick Start Library API</h2>
-        </div>
-      </div>
-      <div class="docs-grid">
-        <div class="doc-card">
-          <h3>1. Mount &amp; Render definition.json</h3>
-          <pre class="doc-pre">&lt;link rel="stylesheet" href="./src/flowDiagram.css" /&gt;
-&lt;script src="./connectors.js"&gt;&lt;/script&gt;
-&lt;div id="myFlow"&gt;&lt;/div&gt;
+    <!-- ====================================================================
+         VIEW 2: DOCS (Standalone Documentation View — everything else hidden)
+         ==================================================================== -->
+    <div class="site-view" id="view-docs" data-site-view="docs" hidden>
+      <div class="docs-shell">
+        <aside class="docs-sidebar" aria-label="Documentation sections">
+          <div class="docs-sidebar-group">
+            <div class="docs-sidebar-heading">Getting Started</div>
+            <a href="#doc-install" class="docs-nav-item">Installation (Script / npm)</a>
+            <a href="#doc-quickstart" class="docs-nav-item">1-Line Quick Start</a>
+          </div>
+          <div class="docs-sidebar-group">
+            <div class="docs-sidebar-heading">Core Functions</div>
+            <a href="#doc-render" class="docs-nav-item">renderFlowDiagram()</a>
+            <a href="#doc-flags" class="docs-nav-item">Options &amp; Flags</a>
+            <a href="#doc-events" class="docs-nav-item">Deactivate Side Panel &amp; Events</a>
+            <a href="#doc-unzip" class="docs-nav-item">unzipSolutionFlows()</a>
+          </div>
+          <div class="docs-sidebar-group">
+            <div class="docs-sidebar-heading">Advanced API</div>
+            <a href="#doc-instance" class="docs-nav-item">Instance Methods &amp; Mermaid</a>
+            <a href="#doc-custom" class="docs-nav-item">Custom Connectors</a>
+          </div>
+        </aside>
 
-&lt;script type="module"&gt;
-  import { createFlowDiagram } from './src/flowDiagram.js';
+        <article class="docs-content">
+          <header class="docs-hero">
+            <span class="section-label">Documentation · v1.0</span>
+            <h1 class="docs-title">FlowDiagram Developer Reference</h1>
+            <p class="docs-lead">
+              Embed interactive Power Automate v3 or Agent Builder diagrams into any web app, wiki, or internal documentation portal with a single <code>&lt;div id="flow-diagram"&gt;</code> and one function call. All HTML and styles are generated by the library.
+            </p>
+          </header>
 
-  const oDiagram = createFlowDiagram({
-    container: '#myFlow',
-    mode: 'v3',     // 'v3' (left panel) or 'agent' (inline)
-    theme: 'light'  // 'light' or 'dark'
+          <!-- 1. Installation -->
+          <section class="docs-block" id="doc-install">
+            <div class="docs-block-head">
+              <span class="docs-step">01</span>
+              <h2>Installation</h2>
+            </div>
+            <p>Choose either a direct browser <code>&lt;script src&gt;</code> tag hosted from the GitHub repository via jsDelivr CDN, or install the ES module package from npm.</p>
+
+            <div class="docs-install-grid">
+              <div class="docs-code-card">
+                <div class="docs-code-header">
+                  <span>Option A · Direct &lt;script src&gt; (No build step)</span>
+                  <button type="button" class="btn btn-sm docs-copy-btn" data-copy-target="codeInstallCdn">Copy</button>
+                </div>
+                <pre class="doc-pre" id="codeInstallCdn">&lt;!-- Self-contained bundle: includes all HTML, CSS &amp; 800+ connector icons --&gt;
+&lt;script src="https://cdn.jsdelivr.net/gh/wyattdave/Flow-Diagram@main/dist/flow-diagram.js"&gt;&lt;/script&gt;
+
+&lt;!-- Drop one div where you want the diagram rendered --&gt;
+&lt;div id="flow-diagram"&gt;&lt;/div&gt;</pre>
+                <p class="docs-note">
+                  Hosted directly from <a href="https://github.com/wyattdave/Flow-Diagram" target="_blank" rel="noopener noreferrer">github.com/wyattdave/Flow-Diagram</a>. Automatically injects the stylesheet and exposes <code>renderFlowDiagram</code>, <code>unzipSolutionFlows</code>, and <code>window.FlowDiagram</code>.
+                </p>
+              </div>
+
+              <div class="docs-code-card">
+                <div class="docs-code-header">
+                  <span>Option B · npm Install (ES Modules / Vite / Webpack)</span>
+                  <button type="button" class="btn btn-sm docs-copy-btn" data-copy-target="codeInstallNpm">Copy</button>
+                </div>
+                <pre class="doc-pre" id="codeInstallNpm">npm install @wyattdave/flow-diagram</pre>
+                <pre class="doc-pre" style="margin-top: 0.75rem;">import {
+  renderFlowDiagram,
+  unzipSolutionFlows
+} from '@wyattdave/flow-diagram';
+import '@wyattdave/flow-diagram/styles.css';</pre>
+              </div>
+            </div>
+          </section>
+
+          <!-- 2. Quick Start -->
+          <section class="docs-block" id="doc-quickstart">
+            <div class="docs-block-head">
+              <span class="docs-step">02</span>
+              <h2>Super-Simple Quick Start</h2>
+            </div>
+            <p>All you need in your page is <code>&lt;div id="flow-diagram"&gt;&lt;/div&gt;</code>. Pass either a Power Automate JSON object/string <em>or</em> a Mermaid flowchart string directly to <code>renderFlowDiagram()</code> — the library auto-detects the format and generates the entire diagram DOM.</p>
+
+            <div class="docs-code-card">
+              <div class="docs-code-header">
+                <span>Complete HTML Example (Copy &amp; Paste)</span>
+                <button type="button" class="btn btn-sm docs-copy-btn" data-copy-target="codeQuickStart">Copy</button>
+              </div>
+              <pre class="doc-pre" id="codeQuickStart">&lt;!DOCTYPE html&gt;
+&lt;html&gt;
+&lt;head&gt;
+  &lt;script src="https://cdn.jsdelivr.net/gh/wyattdave/Flow-Diagram@main/dist/flow-diagram.js"&gt;&lt;/script&gt;
+&lt;/head&gt;
+&lt;body&gt;
+  &lt;div id="flow-diagram"&gt;&lt;/div&gt;
+
+  &lt;script&gt;
+    // Works with Power Automate definition.json OR a Mermaid string
+    const sMermaid = `
+      flowchart TD
+        A[When SharePoint item created] --&gt; B{Amount over 1000?}
+        B --&gt;|Yes| C[Post Teams approval alert]
+        B --&gt;|No| D[Send Outlook confirmation]
+    `;
+
+    renderFlowDiagram(sMermaid, {
+      mode: 'power-automate', // 'power-automate' (or 'v3') | 'agent'
+      disablePopup: false,    // true deactivates side panel / inline popup
+      frame: true             // false removes toolbar, border, dock &amp; minimap
+    });
+  &lt;/script&gt;
+&lt;/body&gt;
+&lt;/html&gt;</pre>
+            </div>
+          </section>
+
+          <!-- 3. renderFlowDiagram Reference -->
+          <section class="docs-block" id="doc-render">
+            <div class="docs-block-head">
+              <span class="docs-step">03</span>
+              <h2><code>renderFlowDiagram(vInput, oOptions)</code></h2>
+            </div>
+            <p>Mounts into <code>#flow-diagram</code> by default (or any selector/element via <code>container</code>), auto-detects whether <code>vInput</code> is Power Automate JSON or Mermaid syntax, renders the full interactive HTML, and returns the diagram controller instance.</p>
+
+            <div class="docs-table-wrap" id="doc-flags">
+              <table class="docs-table">
+                <thead>
+                  <tr>
+                    <th>Option</th>
+                    <th>Type</th>
+                    <th>Default</th>
+                    <th>Description</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>mode</code></td>
+                    <td><code>'power-automate' | 'v3' | 'agent'</code></td>
+                    <td><code>'power-automate'</code></td>
+                    <td>Selects <strong>Power Automate v3</strong> (left-accent compact cards + coloured containers) or <strong>Agent Builder</strong> (inline expandable cards).</td>
+                  </tr>
+                  <tr>
+                    <td><code>disablePopup</code></td>
+                    <td><code>boolean</code></td>
+                    <td><code>false</code></td>
+                    <td>When <code>true</code>, deactivates the built-in v3 side panel (and Agent inline parameter popup). Click events still fire so you can display your own modal/tooltip. (Alias: <code>showSidePanel: false</code>)</td>
+                  </tr>
+                  <tr>
+                    <td><code>frame</code></td>
+                    <td><code>boolean</code></td>
+                    <td><code>true</code></td>
+                    <td>When <code>false</code>, removes the outer border, top toolbar, floating canvas dock, zoom badge, and mini map — ideal for embedding directly inside corporate documentation pages. (Alias: <code>showFrame: false</code>)</td>
+                  </tr>
+                  <tr>
+                    <td><code>container</code></td>
+                    <td><code>string | HTMLElement</code></td>
+                    <td><code>'#flow-diagram'</code></td>
+                    <td>CSS selector or DOM element where the diagram will be rendered.</td>
+                  </tr>
+                  <tr>
+                    <td><code>theme</code></td>
+                    <td><code>'light' | 'dark'</code></td>
+                    <td><code>'light'</code></td>
+                    <td>Fluent UI v9 light or dark canvas palette.</td>
+                  </tr>
+                  <tr>
+                    <td><code>onNodeSelect</code></td>
+                    <td><code>(oNode) =&gt; void</code></td>
+                    <td><code>null</code></td>
+                    <td>Callback fired whenever a user clicks/selects a trigger or action step (fires even when <code>disablePopup: true</code>).</td>
+                  </tr>
+                  <tr>
+                    <td><code>onNodeClick</code></td>
+                    <td><code>(oNode, oMeta) =&gt; void</code></td>
+                    <td><code>null</code></td>
+                    <td>Always receives the clicked node object plus <code>{ selected, mode, showSidePanel }</code>.</td>
+                  </tr>
+                  <tr>
+                    <td><code>customConnectors</code></td>
+                    <td><code>Array&lt;object&gt;</code></td>
+                    <td><code>[]</code></td>
+                    <td>Array of <code>{ id, displayName, iconUri, accentColor }</code> custom connector overrides.</td>
+                  </tr>
+                </tbody>
+              </table>
+            </div>
+          </section>
+
+          <!-- 4. Deactivate Side Panel & Custom Popups -->
+          <section class="docs-block" id="doc-events">
+            <div class="docs-block-head">
+              <span class="docs-step">04</span>
+              <h2>Deactivate Side Panel &amp; Hook Your Own Popup</h2>
+            </div>
+            <p>Set <code>disablePopup: true</code> (or <code>showSidePanel: false</code>) to turn off the built-in Power Automate v3 left inspector panel. Every node click still fires both the <code>onNodeSelect</code> callback and a bubbling DOM <code>CustomEvent</code> named <code>flowdiagram:nodeselect</code> on the container element.</p>
+
+            <div class="docs-code-card">
+              <div class="docs-code-header">
+                <span>Custom Modal / Tooltip Event Example</span>
+                <button type="button" class="btn btn-sm docs-copy-btn" data-copy-target="codeCustomPopup">Copy</button>
+              </div>
+              <pre class="doc-pre" id="codeCustomPopup">// Option 1: Pass an onNodeSelect callback directly
+renderFlowDiagram(oDefinitionJson, {
+  mode: 'power-automate',
+  disablePopup: true,
+  frame: false,
+  onNodeSelect: (oNode) =&gt; {
+    if (!oNode) return;
+    openMyCustomModal({
+      title: oNode.title,
+      connector: oNode.connector.displayName,
+      inputs: oNode.inputs,
+      runAfter: oNode.runAfter
+    });
+  }
+});
+
+// Option 2: Listen to the native DOM CustomEvent on #flow-diagram
+document.getElementById('flow-diagram').addEventListener('flowdiagram:nodeselect', (oEvent) =&gt; {
+  const { node, clickedNode, selected, mode } = oEvent.detail;
+  console.log('Clicked step:', clickedNode.title, clickedNode.inputs);
+});</pre>
+            </div>
+          </section>
+
+          <!-- 5. unzipSolutionFlows -->
+          <section class="docs-block" id="doc-unzip">
+            <div class="docs-block-head">
+              <span class="docs-step">05</span>
+              <h2><code>unzipSolutionFlows(vZipFile)</code></h2>
+            </div>
+            <p>A standalone async function that unpacks a Power Platform / Dataverse <code>solution.zip</code> (accepts a browser <code>File</code>, <code>Blob</code>, <code>ArrayBuffer</code>, or <code>Uint8Array</code>) and returns a plain <strong>array of flow objects</strong>. Pair it directly with <code>renderFlowDiagram()</code>.</p>
+
+            <div class="docs-code-card">
+              <div class="docs-code-header">
+                <span>Unzip solution.zip &amp; Render Each Flow</span>
+                <button type="button" class="btn btn-sm docs-copy-btn" data-copy-target="codeUnzip">Copy</button>
+              </div>
+              <pre class="doc-pre" id="codeUnzip">&lt;input type="file" id="zipPicker" accept=".zip" /&gt;
+&lt;div id="flow-diagram"&gt;&lt;/div&gt;
+
+&lt;script&gt;
+  document.getElementById('zipPicker').addEventListener('change', async (oEvt) =&gt; {
+    const oFile = oEvt.target.files[0];
+    if (!oFile) return;
+
+    // 1. Unzip returns an array of extracted flows:
+    //    [{ id, fileName, displayName, triggerName, topLevelActions, definition, solutionName }, ...]
+    const aFlows = await unzipSolutionFlows(oFile);
+
+    console.log(`Found ${aFlows.length} flows:`, aFlows.map((oF) =&gt; oF.displayName));
+
+    // 2. Render the first flow (or loop to render a menu / all flows)
+    if (aFlows.length &gt; 0) {
+      renderFlowDiagram(aFlows[0].definition, {
+        mode: 'power-automate',
+        disablePopup: false,
+        frame: true
+      });
+    }
   });
-
-  oDiagram.loadDefinition(oDefinitionJson);
 &lt;/script&gt;</pre>
-        </div>
-        <div class="doc-card">
-          <h3>2. Custom Connectors, Mermaid &amp; solution.zip</h3>
-          <pre class="doc-pre">// Register a custom connector icon
+            </div>
+          </section>
+
+          <!-- 6. Instance Methods & Custom Connectors -->
+          <section class="docs-block" id="doc-instance">
+            <div class="docs-block-head">
+              <span class="docs-step">06</span>
+              <h2>Instance Methods, Mermaid Bridge &amp; Custom Connectors</h2>
+            </div>
+            <p><code>renderFlowDiagram()</code> returns a full controller object so you can dynamically switch modes, toggle frames/popups, export Mermaid, or register custom connector icons at runtime.</p>
+
+            <div class="docs-code-card" id="doc-custom">
+              <div class="docs-code-header">
+                <span>Dynamic Runtime Controls</span>
+                <button type="button" class="btn btn-sm docs-copy-btn" data-copy-target="codeInstance">Copy</button>
+              </div>
+              <pre class="doc-pre" id="codeInstance">const oDiagram = renderFlowDiagram(oDefinitionJson, {
+  mode: 'power-automate',
+  disablePopup: false,
+  frame: true
+});
+
+// Switch renderer mode, theme, frame, or side panel dynamically
+oDiagram.setMode('agent');           // or 'power-automate' / 'v3'
+oDiagram.setTheme('dark');           // or 'light'
+oDiagram.setShowSidePanel(false);    // deactivate side panel at runtime
+oDiagram.setShowFrame(false);        // switch to frameless embed
+
+// Register a custom connector icon
 oDiagram.registerCustomConnector('shared_autoreview', {
   displayName: 'AutoReview ERP',
-  iconUri: 'data:image/svg+xml;base64,...',
+  iconUri: 'https://example.com/icons/autoreview.svg',
   accentColor: '#0078D4'
 });
 
-// Bidirectional Mermaid export &amp; import
+// Bidirectional Mermaid &amp; definition.json conversion
 const sMermaid = oDiagram.exportMermaid({ includeMetadata: true });
-oDiagram.loadMermaid(sMermaid);
+oDiagram.load(sMermaid);             // auto-detects Mermaid or JSON
+const oJson = oDiagram.exportDefinition();</pre>
+            </div>
+          </section>
+        </article>
+      </div>
+    </div>
 
-// Extract all flows from a solution.zip ArrayBuffer
-const oSolution = await oDiagram.extractFlowsFromSolutionZip(oZipBuffer);
-oDiagram.loadDefinition(oSolution.flows[0].definition);</pre>
+    <!-- ====================================================================
+         VIEW 3: EXAMPLE (Corporate Documentation Portal — everything else hidden)
+         Embeds the demo flow directly with frame: false and disablePopup: true
+         ==================================================================== -->
+    <div class="site-view" id="view-example" data-site-view="example" hidden>
+      <div class="corp-portal">
+        <!-- Corporate Documentation Top Bar (Confluence / SharePoint Wiki / Notion-enterprise feel) -->
+        <div class="corp-topbar">
+          <div class="corp-topbar-left">
+            <div class="corp-workspace-badge" aria-hidden="true">NW</div>
+            <div class="corp-workspace-meta">
+              <span class="corp-workspace-name">Northwind Operations Wiki</span>
+              <span class="corp-breadcrumb">Finance Automation / Standard Operating Procedures / FIN-PA-042</span>
+            </div>
+          </div>
+          <div class="corp-topbar-right">
+            <span class="corp-status-pill">Approved · v2.4</span>
+            <span class="corp-meta-stamp">Updated 14 Mar 2026</span>
+          </div>
+        </div>
+
+        <div class="corp-layout">
+          <!-- Left Corporate Space Tree -->
+          <aside class="corp-sidebar" aria-label="Knowledge base navigation">
+            <div class="corp-search-box">
+              <span class="corp-search-icon" aria-hidden="true">⌕</span>
+              <span class="corp-search-placeholder">Search Finance &amp; IT SOPs...</span>
+            </div>
+
+            <div class="corp-tree-section">
+              <div class="corp-tree-heading">Finance Automation Space</div>
+              <ul class="corp-tree-list">
+                <li class="corp-tree-item">Overview &amp; Governance</li>
+                <li class="corp-tree-item">Environment Variables &amp; Connections</li>
+                <li class="corp-tree-item active">FIN-PA-042 · Expense Approval &amp; ERP Sync</li>
+                <li class="corp-tree-item">FIN-PA-043 · Monthly Ledger Reconciliation</li>
+                <li class="corp-tree-item">FIN-PA-044 · Vendor Onboarding Checks</li>
+              </ul>
+            </div>
+
+            <div class="corp-tree-section">
+              <div class="corp-tree-heading">Compliance &amp; Audit</div>
+              <ul class="corp-tree-list">
+                <li class="corp-tree-item">SOX Control Matrix</li>
+                <li class="corp-tree-item">Custom Connector Security Review</li>
+                <li class="corp-tree-item">Incident Runbook &amp; Escalations</li>
+              </ul>
+            </div>
+
+            <div class="corp-embed-callout">
+              <div class="corp-embed-callout-title">Live FlowDiagram Embed</div>
+              <p>The architecture diagram in this article is rendered live using <code>renderFlowDiagram(oFlow, { mode: 'power-automate', frame: false, disablePopup: true })</code>.</p>
+            </div>
+          </aside>
+
+          <!-- Main Corporate Wiki Article -->
+          <article class="corp-article">
+            <div class="corp-doc-header">
+              <div class="corp-doc-tags">
+                <span class="corp-tag">SOP · FIN-PA-042</span>
+                <span class="corp-tag corp-tag-subtle">Power Platform · Production</span>
+                <span class="corp-tag corp-tag-subtle">Tier-1 Financial Control</span>
+              </div>
+              <h1 class="corp-doc-title">SharePoint Expense Approval &amp; Custom ERP Sync</h1>
+              <p class="corp-doc-summary">
+                End-to-end technical specification for the automated expense claim approval workflow connecting SharePoint Online, Microsoft Teams, Excel Online, and the internal AutoReview ERP custom connector.
+              </p>
+
+              <div class="corp-meta-grid">
+                <div class="corp-meta-cell">
+                  <span class="corp-meta-label">Process Owner</span>
+                  <span class="corp-meta-value">Claire Bennett (Finance Ops)</span>
+                </div>
+                <div class="corp-meta-cell">
+                  <span class="corp-meta-label">Technical Custodian</span>
+                  <span class="corp-meta-value">Power Platform CoE</span>
+                </div>
+                <div class="corp-meta-cell">
+                  <span class="corp-meta-label">Solution Package</span>
+                  <span class="corp-meta-value"><code>FinanceExpenses_Prod_2_4</code></span>
+                </div>
+                <div class="corp-meta-cell">
+                  <span class="corp-meta-label">SLA / Recurrence</span>
+                  <span class="corp-meta-value">2-min Polling · 99.9% Target</span>
+                </div>
+              </div>
+            </div>
+
+            <section class="corp-section" id="corp-sec-overview">
+              <h2>1. Business Objective &amp; Scope</h2>
+              <p>
+                Whenever an employee submits a new expense claim in the Finance SharePoint portal, this cloud flow retrieves all associated line items, iterates through each entry inside a protected <code>Try_Process_Expense</code> scope, and applies threshold-based routing. Claims exceeding <strong>£1,000</strong> trigger an executive Microsoft Teams escalation, while standard claims are posted directly to the <strong>AutoReview ERP</strong> API under cost centre <code>CC-4012</code>.
+              </p>
+              <div class="corp-callout">
+                <strong>Audit Note (SOX-ITGC-09):</strong> Any unhandled failure or timeout inside the processing scope automatically follows the dashed error branch to <code>Catch_Send_Failure_Notification</code>, alerting Finance IT via Office 365 Outlook with run telemetry.
+              </div>
+            </section>
+
+            <section class="corp-section" id="corp-sec-architecture">
+              <div class="corp-section-head-row">
+                <div>
+                  <h2>2. Automated Workflow Architecture</h2>
+                  <p class="corp-section-caption">
+                    Rendered live from the solution's <code>definition.json</code> with <strong>no frame</strong> and <strong>no side-panel popup</strong>. Click any step below to see the exposed <code>flowdiagram:nodeselect</code> event captured in the right-hand audit strip.
+                  </p>
+                </div>
+                <span class="corp-live-badge">Live JSON Diagram</span>
+              </div>
+
+              <!-- Embedded Frameless, Popup-Free FlowDiagram -->
+              <div class="corp-diagram-canvas-wrap">
+                <div id="flow-diagram"></div>
+              </div>
+            </section>
+
+            <section class="corp-section" id="corp-sec-connectors">
+              <h2>3. Connection References &amp; Dependencies</h2>
+              <table class="corp-table">
+                <thead>
+                  <tr>
+                    <th>Connection Reference</th>
+                    <th>Connector</th>
+                    <th>Tier</th>
+                    <th>Authentication</th>
+                  </tr>
+                </thead>
+                <tbody>
+                  <tr>
+                    <td><code>shared_sharepointonline</code></td>
+                    <td>SharePoint Online</td>
+                    <td>Standard</td>
+                    <td>Service Principal (Finance Bot)</td>
+                  </tr>
+                  <tr>
+                    <td><code>shared_teams</code></td>
+                    <td>Microsoft Teams</td>
+                    <td>Standard</td>
+                    <td>Service Account</td>
+                  </tr>
+                  <tr>
+                    <td><code>shared_excelonlinebusiness</code></td>
+                    <td>Excel Online (Business)</td>
+                    <td>Standard</td>
+                    <td>Service Principal</td>
+                  </tr>
+                  <tr>
+                    <td><code>shared_autoreview</code></td>
+                    <td>AutoReview ERP Custom Connector</td>
+                    <td>Custom</td>
+                    <td>Entra ID OAuth 2.0 (Key Vault)</td>
+                  </tr>
+                  <tr>
+                    <td><code>shared_office365</code></td>
+                    <td>Office 365 Outlook</td>
+                    <td>Standard</td>
+                    <td>Shared Mailbox (alerts@northwind.com)</td>
+                  </tr>
+                </tbody>
+              </table>
+            </section>
+
+            <section class="corp-section" id="corp-sec-runbook">
+              <h2>4. Operational Runbook &amp; Error Recovery</h2>
+              <ol class="corp-steps-list">
+                <li><strong>Confirm Failure Scope:</strong> Inspect the alert email generated by <code>Catch_Send_Failure_Notification</code> for the SharePoint Item ID and failing action name.</li>
+                <li><strong>Verify ERP Availability:</strong> Confirm the <code>shared_autoreview</code> custom connector endpoint responds <code>200 OK</code> from the Power Platform gateway health dashboard.</li>
+                <li><strong>Resubmit Safely:</strong> Because <code>Sync_to_Custom_AutoReview_ERP</code> uses idempotent expense keys, failed runs may be resubmitted directly from the Power Automate run history.</li>
+              </ol>
+            </section>
+          </article>
+
+          <!-- Right On-This-Page + Event Inspector Card -->
+          <aside class="corp-toc" aria-label="Document outline">
+            <div class="corp-toc-title">On this page</div>
+            <ul class="corp-toc-list">
+              <li><a href="#corp-sec-overview">1. Business Objective &amp; Scope</a></li>
+              <li><a href="#corp-sec-architecture">2. Workflow Architecture</a></li>
+              <li><a href="#corp-sec-connectors">3. Connection References</a></li>
+              <li><a href="#corp-sec-runbook">4. Operational Runbook</a></li>
+            </ul>
+
+            <div class="corp-event-card" id="corpEventCard">
+              <div class="corp-event-card-head">
+                <span>Custom Event Hook</span>
+                <code>flowdiagram:nodeselect</code>
+              </div>
+              <p class="corp-event-card-body" id="corpEventMessage">
+                Built-in popup is <strong>deactivated</strong>. Click any step in the embedded flow to preview the event payload your app receives.
+              </p>
+            </div>
+          </aside>
         </div>
       </div>
-    </section>
+    </div>
   </main>
 
   <footer class="site-footer">
     <div class="footer-bottom">
       <div class="footer-copyright">Copyright © 2026. All Rights Reserved.</div>
       <div class="footer-meta">
+        <a href="https://github.com/wyattdave/Flow-Diagram" target="_blank" rel="noopener noreferrer">GitHub</a>
         <a href="https://wyattdave.com" target="_blank" rel="noopener noreferrer">WyattDave</a>
         <a href="https://powerdevbox.com" target="_blank" rel="noopener noreferrer">Power DevBox</a>
       </div>

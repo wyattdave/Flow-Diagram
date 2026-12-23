@@ -10,123 +10,137 @@ Drop in a Power Automate `definition.json`, extract flows from a Dataverse `solu
 
 ## Features
 
-- **Authentic Power Automate v3 Mode** — Compact white action cards with left connector accent strips, solid coloured container headers (`Scope`, `Condition`, `Switch`, `Apply to each`, `Do until`), 4-dot `runAfter` status indicators, dashed error paths, and a read-only **left slide-out inspector panel** (`Parameters`, `Settings`, `Code view`, `About`).
+- **Super-Simple Embed API** — Drop `<div id="flow-diagram"></div>` into your page and call `renderFlowDiagram(jsonOrMermaid, options)`. All HTML and CSS are generated automatically.
+- **Direct `<script src>` CDN Bundle OR npm Package** — Include a single self-contained JS file directly from GitHub via jsDelivr, or `npm install @wyattdave/flow-diagram`.
+- **Authentic Power Automate v3 Mode** — Compact white action cards with left connector accent strips, solid coloured container headers (`Scope`, `Condition`, `Switch`, `Apply to each`, `Do until`), 4-dot `runAfter` status indicators, dashed error paths, and an optional **left slide-out inspector panel** (`Parameters`, `Settings`, `Code view`, `About`).
+- **Deactivate Side Panel + Custom Popup Events** — Set `disablePopup: true` (or `showSidePanel: false`) to turn off the built-in side panel while still receiving `onNodeSelect`, `onNodeClick`, and the bubbling DOM `flowdiagram:nodeselect` `CustomEvent` so you can attach your own popup or modal.
+- **Frameless Documentation Embeds** — Set `frame: false` to remove the outer border, toolbar, floating canvas dock, and mini map for seamless embedding inside corporate wikis or SOP documentation.
 - **Agent Builder / Agent Flows Mode** — Clean white inline expandable cards with visual condition rows, `Switch` case `Equals` fields, and `True`/`False`/`Default` branch pills.
-- **800+ Bundled Connector Icons** — Automatically resolves `OpenApiConnection`, legacy `ApiConnection`, and built-in Power Automate actions (with official connector brand accent colours) out of the box.
-- **Bidirectional Mermaid Bridge** — Export any flow to valid Mermaid `flowchart TD` with hidden `%% pa-meta:` comments for near-lossless re-import, or import plain hand-written Mermaid diagrams with automatic trigger, branch, and connector icon inference.
-- **Custom Connectors & Custom Icons** — Register custom API IDs (`shared_*`) with PNG/SVG URLs or data URIs and re-render immediately.
-- **Client-Side `solution.zip` Extraction** — Unpacks Store and Deflate Dataverse solution exports right in the browser (using `DecompressionStream`) or Node.js, reading workflow display names from `customizations.xml`.
-- **Canvas Controls Dock & Mini Map** — Expand/collapse all nested containers, zoom in/out, fit diagram to screen, and toggle an interactive mini map.
+- **800+ Bundled Connector Icons** — Automatically resolves `OpenApiConnection`, legacy `ApiConnection`, and built-in Power Automate actions out of the box.
+- **Standalone `solution.zip` Unzip** — Call `unzipSolutionFlows(zipFile)` to unpack Store and Deflate Dataverse solution exports and receive an array of flow objects ready to render.
+- **Bidirectional Mermaid Bridge** — Export any flow to valid Mermaid `flowchart TD` with hidden `%% pa-meta:` comments for near-lossless re-import, or import plain hand-written Mermaid diagrams with automatic icon inference.
 - **Light & Dark Mode** — Full Fluent UI v9 light & dark theme support.
-
-### Power Automate v3 Mode (Left Inspector Panel)
-
-![Power Automate v3 Mode](./docs/screenshot-v3.png)
-
-### Agent Builder Mode (Inline Expandable Cards)
-
-![Agent Builder Mode](./docs/screenshot-agent.png)
 
 ---
 
 ## Installation
 
+### Option A — Direct `<script src>` (No Build Step)
+
+Hosted directly from `https://github.com/wyattdave/Flow-Diagram` via jsDelivr (includes all HTML generation, bundled CSS auto-injection, and 800+ connector icons):
+
+```html
+<script src="https://cdn.jsdelivr.net/gh/wyattdave/Flow-Diagram@main/dist/flow-diagram.js"></script>
+<div id="flow-diagram"></div>
+```
+
+### Option B — npm Install
+
 ```bash
 npm install @wyattdave/flow-diagram
+```
+
+```js
+import { renderFlowDiagram, unzipSolutionFlows } from '@wyattdave/flow-diagram';
+import '@wyattdave/flow-diagram/styles.css';
 ```
 
 ---
 
 ## Quick Start
 
-### 1. Render a `definition.json`
+### 1. One-Call Render (JSON or Mermaid)
 
 ```html
-<div id="myFlow" style="height: 700px;"></div>
+<div id="flow-diagram"></div>
 ```
 
 ```js
-import { createFlowDiagram } from '@wyattdave/flow-diagram';
-import '@wyattdave/flow-diagram/styles.css';
+// Pass Power Automate definition.json OR a Mermaid string — auto-detected!
+renderFlowDiagram(oDefinitionOrMermaid, {
+  mode: 'power-automate', // 'power-automate' (or 'v3') | 'agent'
+  disablePopup: false,    // true deactivates side panel / inline popup
+  frame: true,            // false removes toolbar, border, dock & minimap
+  theme: 'light'          // 'light' | 'dark'
+});
+```
 
-const oDiagram = createFlowDiagram({
-  container: '#myFlow',
-  mode: 'v3',      // 'v3' (left side panel) | 'agent' (inline expandable)
-  theme: 'light'   // 'light' | 'dark'
+### 2. Deactivate the Side Panel & Hook Your Own Popup
+
+```js
+renderFlowDiagram(oDefinitionJson, {
+  mode: 'power-automate',
+  disablePopup: true,
+  frame: false,
+  onNodeSelect: (oNode) => {
+    if (oNode) {
+      openMyCustomPopup(oNode.title, oNode.inputs);
+    }
+  }
 });
 
-oDiagram.loadDefinition(oDefinitionJson);
+// Or listen to the bubbling CustomEvent on the container:
+document.getElementById('flow-diagram').addEventListener('flowdiagram:nodeselect', (oEvent) => {
+  const { node, clickedNode, selected, mode } = oEvent.detail;
+  console.log('Clicked step:', clickedNode.title, clickedNode.inputs);
+});
 ```
 
-### 2. Extract Flows from a `solution.zip`
+### 3. Unzip a `solution.zip` and Render Flows
+
+`unzipSolutionFlows()` accepts a browser `File`, `Blob`, `ArrayBuffer`, or `Uint8Array` and returns an array of extracted flows:
 
 ```js
-import { createFlowDiagram, extractFlowsFromSolutionZip } from '@wyattdave/flow-diagram';
-import '@wyattdave/flow-diagram/styles.css';
+const aFlows = await unzipSolutionFlows(oZipFile);
+// [{ id, fileName, displayName, triggerName, topLevelActions, definition, solutionName, solutionVersion }, ...]
 
-const oDiagram = createFlowDiagram({ container: '#myFlow', mode: 'v3' });
-
-const oBuffer = await oZipFile.arrayBuffer();
-const oSolution = await extractFlowsFromSolutionZip(oBuffer);
-
-console.log(oSolution.solutionName, oSolution.flows);
-oDiagram.loadDefinition(oSolution.flows[0].definition);
+if (aFlows.length > 0) {
+  renderFlowDiagram(aFlows[0].definition, {
+    mode: 'power-automate',
+    disablePopup: false,
+    frame: true
+  });
+}
 ```
 
-### 3. Export & Import Mermaid Diagrams
+### 4. Export & Import Mermaid + Custom Connectors
 
 ```js
-// Export to Mermaid with embedded %% pa-meta: comments (ignored by Mermaid)
-const sMermaid = oDiagram.exportMermaid({ includeMetadata: true });
+const oDiagram = renderFlowDiagram(oDefinitionJson);
 
-// Import back (supports both %% pa-meta: and plain hand-written Mermaid)
-oDiagram.loadMermaid(sMermaid);
-
-// Serialize the current diagram back into definition.json
-const oDefinition = oDiagram.exportDefinition();
-```
-
-### 4. Register Custom Connectors
-
-```js
+// Register a custom connector icon
 oDiagram.registerCustomConnector('shared_autoreview', {
   displayName: 'AutoReview ERP',
   iconUri: 'data:image/svg+xml;base64,...',
-  accentColor: '#0078D4',
-  tier: 'Custom'
+  accentColor: '#0078D4'
 });
+
+// Bidirectional Mermaid round-trip
+const sMermaid = oDiagram.exportMermaid({ includeMetadata: true });
+oDiagram.load(sMermaid);
+const oDefinition = oDiagram.exportDefinition();
 ```
 
 ---
 
-## AI Agent Skill (`skill.md`)
+## Local Development, Building the Bundle & Tests
 
-This package ships with [`skill.md`](./skill.md) (also exported as `@wyattdave/flow-diagram/skill.md`) so coding agents can install, invoke, and generate interactive Power Automate diagrams or Mermaid conversions automatically.
-
----
-
-## Local Development & Running the Demo
-
-Serve the repository root with any static HTTP server:
+Rebuild the standalone browser bundle (`dist/flow-diagram.js`):
 
 ```bash
-npx serve .
+npm run build
 ```
 
-Run tests:
+Run unit + DOM + bundle integration tests:
 
 ```bash
 npm test
 ```
 
-
----
-
-## Publishing to npm
+Serve the demo site locally:
 
 ```bash
-npm login
-npm publish --access public
+npx serve .
 ```
 
 ---

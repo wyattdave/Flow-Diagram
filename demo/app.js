@@ -3,6 +3,8 @@
 
 import {
   createFlowDiagram,
+  renderFlowDiagram,
+  unzipSolutionFlows,
   createStoredZip
 } from '../src/flowDiagram.js';
 
@@ -41,6 +43,8 @@ const eSolutionFlowListLabel = document.getElementById('solutionFlowListLabel');
 const eTxtDefinitionJson = document.getElementById('txtDefinitionJson');
 const eTxtMermaidCode = document.getElementById('txtMermaidCode');
 const eChkIncludeMeta = document.getElementById('chkIncludeMeta');
+const eChkDisablePopup = document.getElementById('chkDisablePopup');
+const eCorpEventMessage = document.getElementById('corpEventMessage');
 
 const eTxtCustomId = document.getElementById('txtCustomId');
 const eTxtCustomName = document.getElementById('txtCustomName');
@@ -107,8 +111,44 @@ const oDiagram = createFlowDiagram({
   mode: 'v3',
   theme: sInitialTheme,
   standardImages: aGlobalStandard,
-  connectors: aGlobalTiers
+  connectors: aGlobalTiers,
+  onNodeSelect: (oNode) => {
+    if (eChkDisablePopup && eChkDisablePopup.checked && oNode) {
+      showToast(`Event fired (side panel deactivated): clicked "${oNode.title}" [${oNode.connector.displayName}] — hook your own popup here.`);
+    }
+  }
 });
+
+// Corporate Documentation Example embedded diagram (lazy-initialized on first visit or immediately)
+let oCorpExampleDiagram = null;
+const initCorporateExampleDiagram = (sTheme) => {
+  if (oCorpExampleDiagram) {
+    oCorpExampleDiagram.setTheme(sTheme);
+    return;
+  }
+  const eCorpMount = document.getElementById('flow-diagram');
+  if (!eCorpMount) {
+    return;
+  }
+  oCorpExampleDiagram = renderFlowDiagram(oSharePointApprovalFlow, {
+    container: '#flow-diagram',
+    mode: 'power-automate',
+    disablePopup: true,
+    frame: false,
+    theme: sTheme,
+    standardImages: aGlobalStandard,
+    connectors: aGlobalTiers
+  });
+
+  eCorpMount.addEventListener('flowdiagram:nodeselect', (oEvt) => {
+    const oClicked = oEvt.detail && oEvt.detail.clickedNode;
+    if (!eCorpEventMessage || !oClicked) {
+      return;
+    }
+    const iInputCount = oClicked.inputs ? Object.keys(oClicked.inputs).length : 0;
+    eCorpEventMessage.innerHTML = `<strong>${oClicked.title}</strong><br />Connector: <code>${oClicked.connector.displayName}</code><br />Type: <code>${oClicked.type}</code> · Inputs: ${iInputCount}`;
+  });
+};
 
 // Restore any custom connectors from localStorage
 readStoredCustomConnectors().forEach((oSaved) => {
@@ -127,6 +167,9 @@ const applyTheme = (sTheme) => {
   eHtml.setAttribute('data-theme', sValid);
   eThemeLabel.textContent = sValid === 'dark' ? 'Light Mode' : 'Dark Mode';
   oDiagram.setTheme(sValid);
+  if (oCorpExampleDiagram) {
+    oCorpExampleDiagram.setTheme(sValid);
+  }
   try {
     localStorage.setItem(STORAGE_THEME_KEY, sValid);
   } catch (oErr) {
@@ -320,10 +363,11 @@ const handleUploadedFile = async (oFile) => {
     }
     if (sLower.endsWith('.zip')) {
       const oBuffer = await oFile.arrayBuffer();
-      const oExtracted = await oDiagram.extractFlowsFromSolutionZip(oBuffer);
-      aLoadedSolutionFlows = oExtracted.flows;
+      const aFlows = await unzipSolutionFlows(oFile);
+      aLoadedSolutionFlows = aFlows;
       sActiveSolutionFlowId = aLoadedSolutionFlows.length > 0 ? aLoadedSolutionFlows[0].id : null;
-      renderSolutionFlowList(oExtracted.solutionName || oFile.name, aLoadedSolutionFlows);
+      const sSolName = (aFlows[0] && aFlows[0].solutionName) || oFile.name;
+      renderSolutionFlowList(sSolName, aLoadedSolutionFlows);
       if (aLoadedSolutionFlows.length > 0) {
         loadFlowIntoWorkbench(
           aLoadedSolutionFlows[0].definition,
@@ -544,6 +588,147 @@ document.getElementById('btnSaveCustomConnector').addEventListener('click', () =
   }
 });
 
-// Initialize with the rich SharePoint + Custom Connector sample flow
+
+// Side-panel deactivation toggle on Workbench
+if (eChkDisablePopup) {
+  eChkDisablePopup.addEventListener('change', () => {
+    const bDeactivated = eChkDisablePopup.checked;
+    oDiagram.setShowSidePanel(!bDeactivated);
+    showToast(bDeactivated
+      ? 'Side panel deactivated — click any step to see the exposed onNodeSelect / flowdiagram:nodeselect event.'
+      : 'Side panel re-enabled.');
+  });
+}
+
+// Docs copy buttons
+document.querySelectorAll('.docs-copy-btn').forEach((eBtn) => {
+  eBtn.addEventListener('click', async () => {
+    const eTarget = document.getElementById(eBtn.dataset.copyTarget);
+    if (!eTarget) {
+      return;
+    }
+    try {
+      await navigator.clipboard.writeText(eTarget.textContent);
+      const sOrig = eBtn.textContent;
+      eBtn.textContent = 'Copied';
+      setTimeout(() => { eBtn.textContent = sOrig; }, 1400);
+    } catch (oErr) {
+      eBtn.textContent = 'Select';
+    }
+  });
+});
+
+// Exclusive Top-Level Site View Switcher (Workbench / Docs / Example)
+const aValidViews = ['workbench', 'docs', 'example'];
+let sCurrentSiteView = null;
+
+const setActiveDocsNavItem = (sTargetId) => {
+  document.querySelectorAll('.docs-nav-item').forEach((eNav) => {
+    const sHrefId = (eNav.getAttribute('href') || '').replace(/^#/, '');
+    eNav.classList.toggle('active', Boolean(sTargetId) && sHrefId === sTargetId);
+  });
+};
+
+const scrollToSectionAnchor = (sTargetId, bSmooth = true) => {
+  if (!sTargetId) {
+    return false;
+  }
+  const eTarget = document.getElementById(sTargetId);
+  if (!eTarget) {
+    return false;
+  }
+  eTarget.scrollIntoView({ behavior: bSmooth ? 'smooth' : 'instant', block: 'start' });
+  if (sTargetId.startsWith('doc-')) {
+    setActiveDocsNavItem(sTargetId);
+  }
+  return true;
+};
+
+const switchSiteView = (sViewName, bUpdateHash = true, sSectionId = null) => {
+  const sResolved = aValidViews.includes(sViewName) ? sViewName : 'workbench';
+  const bViewChanged = sCurrentSiteView !== sResolved;
+  sCurrentSiteView = sResolved;
+
+  document.querySelectorAll('.site-view').forEach((eView) => {
+    const bIsActive = eView.dataset.siteView === sResolved;
+    eView.classList.toggle('active', bIsActive);
+    eView.hidden = !bIsActive;
+  });
+
+  document.querySelectorAll('.nav-links [data-view-link]').forEach((eLink) => {
+    eLink.classList.toggle('active', eLink.dataset.viewLink === sResolved);
+  });
+
+  if (sResolved === 'example') {
+    initCorporateExampleDiagram(eHtml.getAttribute('data-theme') || 'light');
+  }
+
+  if (sResolved === 'docs' && !sSectionId) {
+    setActiveDocsNavItem('doc-install');
+  }
+
+  if (bUpdateHash) {
+    const sNewHash = `#${sSectionId || sResolved}`;
+    if (window.location.hash !== sNewHash) {
+      history.replaceState(null, '', sNewHash);
+    }
+  }
+
+  if (sSectionId) {
+    scrollToSectionAnchor(sSectionId, !bViewChanged);
+  } else if (bViewChanged) {
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  }
+};
+
+document.querySelectorAll('[data-view-link]').forEach((eLink) => {
+  eLink.addEventListener('click', (oEvt) => {
+    oEvt.preventDefault();
+    switchSiteView(eLink.dataset.viewLink, true, null);
+    window.scrollTo({ top: 0, behavior: 'instant' });
+  });
+});
+
+// Docs side menu & Corporate TOC in-page section links
+document.querySelectorAll('.docs-nav-item, .corp-toc-list a').forEach((eAnchor) => {
+  eAnchor.addEventListener('click', (oEvt) => {
+    const sTargetId = (eAnchor.getAttribute('href') || '').replace(/^#/, '');
+    if (!sTargetId) {
+      return;
+    }
+    oEvt.preventDefault();
+    const sTargetView = sTargetId.startsWith('corp-') ? 'example' : 'docs';
+    switchSiteView(sTargetView, true, sTargetId);
+  });
+});
+
+const resolveRouteFromHash = () => {
+  const sRawHash = (window.location.hash || '').replace(/^#/, '');
+  const sLower = sRawHash.toLowerCase();
+  if (sLower === 'docs') {
+    return { view: 'docs', sectionId: null };
+  }
+  if (sLower.startsWith('doc-')) {
+    return { view: 'docs', sectionId: sRawHash };
+  }
+  if (sLower === 'example') {
+    return { view: 'example', sectionId: null };
+  }
+  if (sLower.startsWith('corp-')) {
+    return { view: 'example', sectionId: sRawHash };
+  }
+  return { view: 'workbench', sectionId: null };
+};
+
+window.addEventListener('hashchange', () => {
+  const oRoute = resolveRouteFromHash();
+  switchSiteView(oRoute.view, false, oRoute.sectionId);
+});
+
+// Initialize with the rich SharePoint + Custom Connector sample flow and initial route
 renderCustomConnectorList();
 loadFlowIntoWorkbench(oSharePointApprovalFlow);
+initCorporateExampleDiagram(sInitialTheme);
+const oInitialRoute = resolveRouteFromHash();
+switchSiteView(oInitialRoute.view, false, oInitialRoute.sectionId);
+

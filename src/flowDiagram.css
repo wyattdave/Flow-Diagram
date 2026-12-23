@@ -1166,3 +1166,28 @@
     align-items: center;
   }
 }
+
+/* ==========================================================================
+   Frameless / Embedded Documentation Mode (showFrame: false)
+   Removes outer border, toolbar, dock & minimap for seamless inline embedding
+   ========================================================================== */
+.fd-root.fd-frameless {
+  border: none;
+  min-height: 0;
+  height: auto;
+  overflow: visible;
+  background: transparent;
+}
+
+.fd-root.fd-frameless .fd-workspace,
+.fd-root.fd-frameless .fd-canvas-area {
+  overflow: visible;
+}
+
+.fd-root.fd-frameless .fd-canvas-scroll {
+  overflow-x: auto;
+  overflow-y: visible;
+  padding: 20px 16px 28px;
+  background-color: transparent;
+  background-image: none;
+}

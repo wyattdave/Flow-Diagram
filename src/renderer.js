@@ -456,8 +456,11 @@ const createDiagramRenderer = (eContainer, oInitialOptions = {}) => {
     collapsedContainers: new Set(),
     zoom: 1,
     showMinimap: false,
-    showToolbar: oInitialOptions.showToolbar !== false,
+    showFrame: oInitialOptions.showFrame !== false,
+    showToolbar: oInitialOptions.showFrame === false ? false : oInitialOptions.showToolbar !== false,
+    showSidePanel: oInitialOptions.showSidePanel !== false && oInitialOptions.disablePopup !== true,
     onNodeSelect: typeof oInitialOptions.onNodeSelect === 'function' ? oInitialOptions.onNodeSelect : null,
+    onNodeClick: typeof oInitialOptions.onNodeClick === 'function' ? oInitialOptions.onNodeClick : null,
     onModeChange: typeof oInitialOptions.onModeChange === 'function' ? oInitialOptions.onModeChange : null
   };
 
@@ -490,20 +493,49 @@ const createDiagramRenderer = (eContainer, oInitialOptions = {}) => {
     }
   };
 
+  const emitNodeSelectEvent = (oSelectedNode, oClickedNode) => {
+    if (oState.onNodeSelect) {
+      oState.onNodeSelect(oSelectedNode);
+    }
+    if (oState.onNodeClick && oClickedNode) {
+      oState.onNodeClick(oClickedNode, {
+        selected: Boolean(oSelectedNode),
+        mode: oState.mode,
+        showSidePanel: oState.showSidePanel
+      });
+    }
+    if (eContainer && typeof eContainer.dispatchEvent === 'function' && typeof CustomEvent === 'function') {
+      eContainer.dispatchEvent(new CustomEvent('flowdiagram:nodeselect', {
+        bubbles: true,
+        detail: {
+          node: oSelectedNode,
+          clickedNode: oClickedNode || oSelectedNode,
+          selected: Boolean(oSelectedNode),
+          mode: oState.mode,
+          showSidePanel: oState.showSidePanel
+        }
+      }));
+    }
+  };
+
   const handleNodeClick = (oNode) => {
     if (oState.mode === 'agent') {
       if (oNode.isContainer) {
         if (oState.collapsedContainers.has(oNode.id)) {
           oState.collapsedContainers.delete(oNode.id);
-          oState.expandedInlineIds.add(oNode.id);
+          if (oState.showSidePanel) {
+            oState.expandedInlineIds.add(oNode.id);
+          }
         } else {
           oState.collapsedContainers.add(oNode.id);
           oState.expandedInlineIds.delete(oNode.id);
         }
-      } else if (oState.expandedInlineIds.has(oNode.id)) {
-        oState.expandedInlineIds.delete(oNode.id);
-      } else {
-        oState.expandedInlineIds.add(oNode.id);
+      } else if (oState.showSidePanel) {
+        if (oState.expandedInlineIds.has(oNode.id)) {
+          oState.expandedInlineIds.delete(oNode.id);
+        } else {
+          oState.expandedInlineIds.add(oNode.id);
+        }
       }
       oState.selectedNodeId = oNode.id;
     } else {
@@ -514,9 +546,7 @@ const createDiagramRenderer = (eContainer, oInitialOptions = {}) => {
         oState.activePanelTab = 'parameters';
       }
     }
-    if (oState.onNodeSelect) {
-      oState.onNodeSelect(oState.selectedNodeId ? oNode : null);
-    }
+    emitNodeSelectEvent(oState.selectedNodeId ? oNode : null, oNode);
     render();
   };
 
@@ -622,7 +652,7 @@ const createDiagramRenderer = (eContainer, oInitialOptions = {}) => {
       ])
     ];
 
-    if (oState.mode === 'agent') {
+    if (oState.mode === 'agent' && (oState.showSidePanel || oNode.isContainer)) {
       aHeaderChildren.push(createElement('div', {
         className: 'fd-node-chevron',
         textContent: '▾'
@@ -882,7 +912,7 @@ const createDiagramRenderer = (eContainer, oInitialOptions = {}) => {
 
   // Power Automate v3 LEFT Inspector Panel (Images 3, 4, 5)
   const renderSidePanel = () => {
-    if (oState.mode !== 'v3' || !oState.selectedNodeId) {
+    if (!oState.showSidePanel || oState.mode !== 'v3' || !oState.selectedNodeId) {
       return null;
     }
     const oNode = oNodeIndex.get(oState.selectedNodeId);
@@ -1209,9 +1239,9 @@ const createDiagramRenderer = (eContainer, oInitialOptions = {}) => {
 
     const eCanvasArea = createElement('div', { className: 'fd-canvas-area' }, [
       eCanvasScroll,
-      renderCanvasDock(),
-      createElement('div', { className: 'fd-zoom-badge', textContent: `${Math.round(oState.zoom * 100)}%` }),
-      renderMinimap()
+      oState.showFrame ? renderCanvasDock() : null,
+      oState.showFrame ? createElement('div', { className: 'fd-zoom-badge', textContent: `${Math.round(oState.zoom * 100)}%` }) : null,
+      oState.showFrame ? renderMinimap() : null
     ]);
 
     const eSidePanel = renderSidePanel();
@@ -1222,11 +1252,13 @@ const createDiagramRenderer = (eContainer, oInitialOptions = {}) => {
     ]);
 
     const eRoot = createElement('div', {
-      className: 'fd-root',
+      className: `fd-root${oState.showFrame ? '' : ' fd-frameless'}`,
       dataset: {
         fdMode: oState.mode,
         fdTheme: oState.theme,
-        fdPalette: oState.palette
+        fdPalette: oState.palette,
+        fdFrame: String(oState.showFrame),
+        fdPopup: String(oState.showSidePanel)
       }
     }, [
       renderToolbar(),
@@ -1279,6 +1311,23 @@ const createDiagramRenderer = (eContainer, oInitialOptions = {}) => {
     render();
   };
 
+  const setShowSidePanel = (bShow) => {
+    oState.showSidePanel = Boolean(bShow);
+    if (!oState.showSidePanel) {
+      oState.expandedInlineIds.clear();
+    }
+    render();
+  };
+
+  const setShowFrame = (bShow) => {
+    oState.showFrame = Boolean(bShow);
+    oState.showToolbar = oState.showFrame;
+    if (!oState.showFrame) {
+      oState.showMinimap = false;
+    }
+    render();
+  };
+
   const setZoom = (iZoom) => {
     oState.zoom = Math.max(0.35, Math.min(1.6, Math.round(iZoom * 10) / 10));
     render();
@@ -1290,7 +1339,9 @@ const createDiagramRenderer = (eContainer, oInitialOptions = {}) => {
     } else {
       oState.selectedNodeId = sNodeId;
       if (oState.mode === 'agent') {
-        oState.expandedInlineIds.add(sNodeId);
+        if (oState.showSidePanel) {
+          oState.expandedInlineIds.add(sNodeId);
+        }
         oState.collapsedContainers.delete(sNodeId);
         expandAncestorContainers(sNodeId);
       }
@@ -1305,6 +1356,8 @@ const createDiagramRenderer = (eContainer, oInitialOptions = {}) => {
     setMode,
     setTheme,
     setPalette,
+    setShowSidePanel,
+    setShowFrame,
     setZoom,
     fitDiagramToScreen,
     toggleExpandAllContainers,
@@ -1316,6 +1369,8 @@ const createDiagramRenderer = (eContainer, oInitialOptions = {}) => {
       selectedNodeId: oState.selectedNodeId,
       zoom: oState.zoom,
       showMinimap: oState.showMinimap,
+      showFrame: oState.showFrame,
+      showSidePanel: oState.showSidePanel,
       collapsedContainers: Array.from(oState.collapsedContainers)
     }),
     render

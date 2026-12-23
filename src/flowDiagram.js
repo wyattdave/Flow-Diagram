@@ -5,8 +5,44 @@ import { createConnectorRegistry, FALLBACK_ICON_SVG, CUSTOM_CONNECTOR_SVG } from
 import { aStandardImages as DEFAULT_STANDARD_IMAGES, aConnectionTier as DEFAULT_CONNECTION_TIERS } from './connectorsData.js';
 import { parseDefinition, modelToDefinition, flattenNodes } from './definitionParser.js';
 import { flowToMermaid, parseMermaid } from './mermaidBridge.js';
-import { extractFlowsFromSolutionZip, createStoredZip } from './zipReader.js';
+import { extractFlowsFromSolutionZip, unzipSolutionFlows, createStoredZip } from './zipReader.js';
 import { createDiagramRenderer } from './renderer.js';
+
+const normalizeModeOption = (vMode) => {
+  if (!vMode) {
+    return 'v3';
+  }
+  const sLower = String(vMode).trim().toLowerCase();
+  if (sLower === 'agent' || sLower === 'agent-builder' || sLower === 'agentbuilder' || sLower === 'copilot') {
+    return 'agent';
+  }
+  return 'v3';
+};
+
+const resolveShowSidePanel = (oOptions = {}) => {
+  if (oOptions.disablePopup === true || oOptions.popup === false || oOptions.showSidePanel === false || oOptions.sidePanel === false) {
+    return false;
+  }
+  return true;
+};
+
+const resolveShowFrame = (oOptions = {}) => {
+  if (oOptions.showFrame === false || oOptions.frame === false) {
+    return false;
+  }
+  return true;
+};
+
+const isJsonInput = (vInput) => {
+  if (vInput && typeof vInput === 'object') {
+    return true;
+  }
+  if (typeof vInput === 'string') {
+    const sTrimmed = vInput.trim();
+    return sTrimmed.startsWith('{') || sTrimmed.startsWith('[');
+  }
+  return false;
+};
 
 const createFlowDiagram = (oOptions = {}) => {
   const aStandard = oOptions.standardImages
@@ -36,19 +72,34 @@ const createFlowDiagram = (oOptions = {}) => {
   let oLastSource = null;
   let oRenderer = null;
 
+  const bDefaultFrame = resolveShowFrame(oOptions);
+  const bDefaultSidePanel = resolveShowSidePanel(oOptions);
+
   const mount = (vTarget, oRenderOptions = {}) => {
     const eContainer = typeof vTarget === 'string' ? document.querySelector(vTarget) : vTarget;
     if (!eContainer) {
       throw new Error(`FlowDiagram container not found: ${String(vTarget)}`);
     }
+    const bFrame = oRenderOptions.frame !== undefined || oRenderOptions.showFrame !== undefined
+      ? resolveShowFrame(oRenderOptions)
+      : bDefaultFrame;
+    const bSidePanel = oRenderOptions.disablePopup !== undefined
+      || oRenderOptions.popup !== undefined
+      || oRenderOptions.showSidePanel !== undefined
+      || oRenderOptions.sidePanel !== undefined
+      ? resolveShowSidePanel(oRenderOptions)
+      : bDefaultSidePanel;
+
     oRenderer = createDiagramRenderer(eContainer, {
-      mode: oOptions.mode || 'v3',
-      theme: oOptions.theme || 'light',
-      palette: oOptions.palette || 'powerautomate',
-      showToolbar: oOptions.showToolbar !== false,
-      onNodeSelect: oOptions.onNodeSelect,
-      onModeChange: oOptions.onModeChange,
-      ...oRenderOptions
+      mode: normalizeModeOption(oRenderOptions.mode || oOptions.mode),
+      theme: oRenderOptions.theme || oOptions.theme || 'light',
+      palette: oRenderOptions.palette || oOptions.palette || 'powerautomate',
+      showFrame: bFrame,
+      showToolbar: bFrame ? (oRenderOptions.showToolbar !== undefined ? oRenderOptions.showToolbar !== false : oOptions.showToolbar !== false) : false,
+      showSidePanel: bSidePanel,
+      onNodeSelect: oRenderOptions.onNodeSelect || oOptions.onNodeSelect,
+      onNodeClick: oRenderOptions.onNodeClick || oOptions.onNodeClick,
+      onModeChange: oRenderOptions.onModeChange || oOptions.onModeChange
     });
     if (oCurrentModel) {
       oRenderer.setModel(oCurrentModel);
@@ -91,6 +142,16 @@ const createFlowDiagram = (oOptions = {}) => {
     return oCurrentModel;
   };
 
+  const load = (vInput, oLoadOptions = {}) => {
+    if (isJsonInput(vInput)) {
+      return loadDefinition(vInput, oLoadOptions);
+    }
+    if (typeof vInput === 'string') {
+      return loadMermaid(vInput, oLoadOptions);
+    }
+    throw new Error('FlowDiagram input must be a Power Automate JSON object/string or a Mermaid flowchart string.');
+  };
+
   const exportMermaid = (oExportOptions = {}) => {
     if (!oCurrentModel) {
       throw new Error('No flow is currently loaded to export.');
@@ -122,7 +183,7 @@ const createFlowDiagram = (oOptions = {}) => {
 
   const setMode = (sMode) => {
     if (oRenderer) {
-      oRenderer.setMode(sMode);
+      oRenderer.setMode(normalizeModeOption(sMode));
     }
   };
 
@@ -138,8 +199,21 @@ const createFlowDiagram = (oOptions = {}) => {
     }
   };
 
+  const setShowSidePanel = (bShow) => {
+    if (oRenderer) {
+      oRenderer.setShowSidePanel(bShow);
+    }
+  };
+
+  const setShowFrame = (bShow) => {
+    if (oRenderer) {
+      oRenderer.setShowFrame(bShow);
+    }
+  };
+
   return {
     mount,
+    load,
     loadDefinition,
     loadMermaid,
     exportMermaid,
@@ -152,19 +226,49 @@ const createFlowDiagram = (oOptions = {}) => {
     setMode,
     setTheme,
     setPalette,
+    setShowSidePanel,
+    setShowFrame,
     selectNode: (sNodeId) => oRenderer && oRenderer.selectNode(sNodeId),
     getState: () => (oRenderer ? oRenderer.getState() : null),
-    extractFlowsFromSolutionZip
+    extractFlowsFromSolutionZip,
+    unzipSolutionFlows
   };
 };
 
-// Expose global for non-module consumers when desired
+// Super-simple one-call helper:
+// Drop `<div id="flow-diagram"></div>` into HTML and call:
+//   renderFlowDiagram(vJsonOrMermaid, { mode: 'power-automate' | 'agent', disablePopup: false, frame: true, container: '#flow-diagram', onNodeSelect })
+const renderFlowDiagram = (vInput, oOptions = {}) => {
+  const vContainer = oOptions.container || '#flow-diagram';
+  const oDiagram = createFlowDiagram({
+    ...oOptions,
+    container: vContainer,
+    mode: normalizeModeOption(oOptions.mode),
+    showFrame: resolveShowFrame(oOptions),
+    showSidePanel: resolveShowSidePanel(oOptions)
+  });
+
+  if (vInput !== undefined && vInput !== null) {
+    oDiagram.load(vInput, {
+      name: oOptions.name,
+      description: oOptions.description
+    });
+  }
+
+  return oDiagram;
+};
+
+// Expose global for non-module consumers / <script src="..."> bundle
 if (typeof globalThis !== 'undefined') {
   globalThis.FlowDiagram = {
+    render: renderFlowDiagram,
+    renderFlowDiagram,
+    unzipSolutionFlows,
     createFlowDiagram,
     createConnectorRegistry,
     parseDefinition,
     modelToDefinition,
+    flattenNodes,
     flowToMermaid,
     parseMermaid,
     extractFlowsFromSolutionZip,
@@ -173,6 +277,8 @@ if (typeof globalThis !== 'undefined') {
 }
 
 export {
+  renderFlowDiagram,
+  unzipSolutionFlows,
   createFlowDiagram,
   createConnectorRegistry,
   parseDefinition,

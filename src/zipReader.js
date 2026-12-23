@@ -125,7 +125,24 @@ const parseWorkflowNamesFromCustomizations = (sCustomizationsXml) => {
   return oMap;
 };
 
-const extractFlowsFromSolutionZip = async (oArrayBuffer) => {
+const toArrayBuffer = async (vInput) => {
+  if (!vInput) {
+    throw new Error('A solution.zip File, Blob, ArrayBuffer, or Uint8Array is required.');
+  }
+  if (vInput instanceof ArrayBuffer) {
+    return vInput;
+  }
+  if (ArrayBuffer.isView(vInput)) {
+    return vInput.buffer.slice(vInput.byteOffset, vInput.byteOffset + vInput.byteLength);
+  }
+  if (typeof vInput.arrayBuffer === 'function') {
+    return vInput.arrayBuffer();
+  }
+  throw new Error('Unsupported ZIP input type. Pass a File, Blob, ArrayBuffer, or Uint8Array.');
+};
+
+const extractFlowsFromSolutionZip = async (vZipInput) => {
+  const oArrayBuffer = await toArrayBuffer(vZipInput);
   const aEntries = await readZipEntries(oArrayBuffer);
 
   let sSolutionXml = '';
@@ -300,8 +317,20 @@ const createStoredZip = (aFiles) => {
   return aOut.buffer;
 };
 
+// Standalone convenience function: unzips a Power Platform solution.zip (File, Blob, ArrayBuffer, or Uint8Array)
+// and returns an array of extracted flow objects ready to pass into renderFlowDiagram().
+const unzipSolutionFlows = async (vZipInput) => {
+  const oSolution = await extractFlowsFromSolutionZip(vZipInput);
+  return oSolution.flows.map((oFlow) => ({
+    ...oFlow,
+    solutionName: oSolution.solutionName,
+    solutionVersion: oSolution.solutionVersion
+  }));
+};
+
 export {
   readZipEntries,
   extractFlowsFromSolutionZip,
+  unzipSolutionFlows,
   createStoredZip
 };
