@@ -275,27 +275,23 @@
             </div>
             <p>Download the single minified <code>flow-diagram.min.js</code> file to drop straight into your project, load it via jsDelivr CDN, or install the ES module package from npm.</p>
 
-            <div class="docs-download-banner">
-              <div>
-                <strong>Single-File Minified Bundle</strong>
-                <p class="docs-note" style="margin-top: 0.25rem;">Self-contained <code>flow-diagram.min.js</code> with auto-injected CSS and 800+ connector icons — zero dependencies, no build step.</p>
-              </div>
-              <a href="./dist/flow-diagram.min.js" download="flow-diagram.min.js" class="btn btn-primary btn-sm">Download flow-diagram.min.js</a>
-            </div>
-
             <div class="docs-install-grid">
               <div class="docs-code-card">
                 <div class="docs-code-header">
                   <span>Option A · Direct Download (Self-Hosted Single File)</span>
                   <button type="button" class="btn btn-sm docs-copy-btn" data-copy-target="codeInstallDownload">Copy</button>
                 </div>
-                <pre class="doc-pre" id="codeInstallDownload">&lt;!-- Download dist/flow-diagram.min.js and place it in your project --&gt;
+                <pre class="doc-pre" id="codeInstallDownload">&lt;!-- Download flow-diagram.min.js and place it in your project --&gt;
 &lt;script src="./flow-diagram.min.js"&gt;&lt;/script&gt;
 
 &lt;!-- Drop one div where you want the diagram rendered --&gt;
 &lt;div id="flow-diagram"&gt;&lt;/div&gt;</pre>
+                <div class="docs-install-cta">
+                  <a href="./dist/flow-diagram.min.js" download="flow-diagram.min.js" class="btn btn-primary btn-sm">Download flow-diagram.min.js</a>
+                  <a href="https://raw.githubusercontent.com/wyattdave/Flow-Diagram/main/dist/flow-diagram.min.js" target="_blank" rel="noopener noreferrer" class="btn btn-sm">GitHub Raw</a>
+                </div>
                 <p class="docs-note">
-                  Direct file links: <a href="./dist/flow-diagram.min.js" download="flow-diagram.min.js">Download flow-diagram.min.js</a> · <a href="https://raw.githubusercontent.com/wyattdave/Flow-Diagram/main/dist/flow-diagram.min.js" target="_blank" rel="noopener noreferrer">GitHub Raw</a>. Automatically injects the stylesheet and exposes <code>renderFlowDiagram</code>, <code>unzipSolutionFlows</code>, and <code>window.FlowDiagram</code>.
+                  Self-contained <code>flow-diagram.min.js</code> with auto-injected CSS and 800+ connector icons — zero dependencies, no build step. Exposes <code>renderFlowDiagram</code>, <code>unzipSolutionFlows</code>, and <code>window.FlowDiagram</code>.
                 </p>
               </div>
 
@@ -314,7 +310,7 @@
                 </p>
               </div>
 
-              <div class="docs-code-card docs-code-card-full">
+              <div class="docs-code-card">
                 <div class="docs-code-header">
                   <span>Option C · npm Install (ES Modules / Vite / Webpack)</span>
                   <button type="button" class="btn btn-sm docs-copy-btn" data-copy-target="codeInstallNpm">Copy</button>
