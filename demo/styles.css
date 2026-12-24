@@ -1512,12 +1512,6 @@ html[data-theme="dark"] .corp-status-pill {
   .corp-layout {
     grid-template-columns: 240px minmax(0, 1fr);
   }
-  .docs-install-grid {
-    grid-template-columns: repeat(2, minmax(0, 1fr));
-  }
-  .docs-install-grid .docs-code-card:last-child {
-    grid-column: 1 / -1;
-  }
   .corp-toc {
     display: none;
   }
