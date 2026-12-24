@@ -372,6 +372,61 @@ assert.equal(eBundleTarget.findAll((eN) => eN.dataset.nodeId === "Sync_to_Custom
 assert.equal(oBundledInstance.getState().showFrame, false);
 assert.equal(oBundledInstance.getState().showSidePanel, false);
 
-console.log("PASS: All new API, disablePopup, frameless, unzipSolutionFlows, and standalone dist/flow-diagram.js bundle tests");
+// 11. Verify minified standalone dist/flow-diagram.min.js bundle executes cleanly & exports JSON -> Mermaid
+const sMinBundleSrc = fs.readFileSync("dist/flow-diagram.min.js", "utf8");
+assert.ok(sMinBundleSrc.length < sBundleSrc.length, "Minified bundle must be smaller than unminified bundle");
+const eMinTarget = new MiniElement("div");
+const eMinHead = new MiniElement("head");
+const oMinRegistry = new Map([["#flow-diagram", eMinTarget]]);
+const oMinCtx = {
+  console,
+  btoa,
+  atob,
+  Uint8Array,
+  DataView,
+  ArrayBuffer,
+  TextDecoder,
+  TextEncoder,
+  Map,
+  Set,
+  Promise,
+  JSON,
+  Math,
+  Date,
+  RegExp,
+  Error,
+  CustomEvent: globalThis.CustomEvent,
+  document: {
+    head: eMinHead,
+    createElement: (sT) => new MiniElement(sT),
+    createTextNode: (sT) => ({ textContent: String(sT) }),
+    getElementById: (sId) => (sId === "wyattdave-flow-diagram-styles" ? eMinHead.children[0] || null : oMinRegistry.get("#" + sId) || null),
+    querySelector: (sSel) => oMinRegistry.get(sSel) || null
+  }
+};
+oMinCtx.globalThis = oMinCtx;
+oMinCtx.window = oMinCtx;
+vm.runInNewContext(sMinBundleSrc, oMinCtx);
+
+assert.equal(oMinCtx.FlowDiagram.version, "1.1.0", "Minified bundle version should match package.json 1.1.0");
+assert.equal(eMinHead.children.length, 1, "Minified bundle must auto-inject FlowDiagram CSS <style>");
+assert.ok(eMinHead.children[0].textContent.includes(".fd-root"), "Minified injected CSS must contain .fd-root");
+
+const oMinAgentInstance = oMinCtx.renderFlowDiagram(oSharePointApprovalFlow, {
+  mode: "agent",
+  disablePopup: false,
+  frame: false
+});
+assert.equal(oMinAgentInstance.getState().mode, "agent");
+assert.equal(oMinAgentInstance.getState().showSidePanel, true);
+assert.equal(oMinAgentInstance.getState().showFrame, false);
+
+const oMinConverter = oMinCtx.FlowDiagram.createFlowDiagram();
+oMinConverter.loadDefinition(oSharePointApprovalFlow);
+const sExportedMermaid = oMinConverter.exportMermaid({ includeMetadata: false });
+assert.ok(sExportedMermaid.startsWith("flowchart TD"), "Headless JSON -> Mermaid export must start with flowchart TD");
+assert.ok(sExportedMermaid.includes("Sync to Custom AutoReview ERP"), "Exported Mermaid should include action titles");
+
+console.log("PASS: All new API, disablePopup, frameless, unzipSolutionFlows, and standalone dist/flow-diagram.js + dist/flow-diagram.min.js bundle tests");
 
 console.log('PASS: All DOM integration tests (expression tokenizer, v3 containers, Agent Builder inline UI, run-after dots, dock commands & mini map)');

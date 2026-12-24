@@ -1,6 +1,6 @@
 {
   "name": "@wyattdave/flow-diagram",
-  "version": "1.0.0",
+  "version": "1.1.0",
   "description": "Mermaid-style interactive diagram generator for Microsoft Power Automate flows with v3 side-panel and Agent Builder inline modes, bidirectional Mermaid conversion, custom connectors, and client-side solution.zip extraction.",
   "type": "module",
   "main": "./src/flowDiagram.js",
@@ -9,7 +9,8 @@
     "./styles.css": "./src/flowDiagram.css",
     "./connectors": "./src/connectorsData.js",
     "./skill.md": "./skill.md",
-    "./bundle": "./dist/flow-diagram.js"
+    "./bundle": "./dist/flow-diagram.js",
+    "./bundle.min": "./dist/flow-diagram.min.js"
   },
   "files": [
     "src/",

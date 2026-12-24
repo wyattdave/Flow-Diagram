@@ -1,5 +1,5 @@
 /*!
- * @wyattdave/flow-diagram v1.0.0 (Standalone Browser Bundle)
+ * @wyattdave/flow-diagram v1.1.0 (Standalone Browser Bundle)
  * https://github.com/wyattdave/Flow-Diagram
  * MIT License (c) 2026 WyattDave / Power DevBox
  */
@@ -3680,7 +3680,7 @@ if (typeof globalThis !== 'undefined') {
   // Expose clean top-level functions and FlowDiagram namespace on globalThis / window
   if (typeof globalThis !== 'undefined') {
     globalThis.FlowDiagram = {
-      version: "1.0.0",
+      version: "1.1.0",
       render: renderFlowDiagram,
       renderFlowDiagram,
       unzipSolutionFlows,

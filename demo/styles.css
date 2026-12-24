@@ -984,10 +984,27 @@ code {
   max-width: 820px;
 }
 
+.docs-download-banner {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 1rem;
+  flex-wrap: wrap;
+  border: 1px solid var(--color-border);
+  border-left: 3px solid var(--color-accent);
+  background: var(--color-surface);
+  padding: 1rem 1.25rem;
+  margin-bottom: 1.25rem;
+}
+
 .docs-install-grid {
   display: grid;
   grid-template-columns: repeat(2, minmax(0, 1fr));
   gap: 1.25rem;
+}
+
+.docs-code-card-full {
+  grid-column: 1 / -1;
 }
 
 .docs-code-card {

@@ -9,16 +9,22 @@ description: Use when the user wants to render, visualize, inspect, or convert M
 
 ## Installation
 
-### Option A — Direct `<script src>` (No Build Step)
+### Option A — Download Single Minified JS File or CDN `<script src>` (No Build Step)
+
+Direct download: `https://raw.githubusercontent.com/wyattdave/Flow-Diagram/main/dist/flow-diagram.min.js`
 
 ```html
-<script src="https://cdn.jsdelivr.net/gh/wyattdave/Flow-Diagram@main/dist/flow-diagram.js"></script>
+<!-- Self-hosted download: <script src="./flow-diagram.min.js"></script> -->
+<script src="https://cdn.jsdelivr.net/gh/wyattdave/Flow-Diagram@main/dist/flow-diagram.min.js"></script>
 <div id="flow-diagram"></div>
 <script>
-  renderFlowDiagram(oJsonOrMermaid, {
-    mode: 'power-automate', // 'power-automate' (or 'v3') | 'agent'
-    disablePopup: false,    // true deactivates built-in side panel (still fires onNodeSelect + flowdiagram:nodeselect)
-    frame: true             // false removes border, toolbar, dock & minimap
+  // your definition.json / clientData
+  const oFlowDefinition = { /* ... */ };
+
+  renderFlowDiagram(oFlowDefinition, {
+    mode: 'agent',       // 'power-automate' (or 'v3') | 'agent'
+    disablePopup: false, // true deactivates built-in side panel (still fires onNodeSelect + flowdiagram:nodeselect)
+    frame: false         // false removes border, toolbar, dock & minimap
   });
 </script>
 ```
